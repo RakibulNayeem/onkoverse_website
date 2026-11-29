@@ -1,3 +1,5 @@
+import random
+
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -29,6 +31,25 @@ def _scope(subject_ids, chapter_ids):
     for sid in subject_ids:
         cond |= Q(subject_id=sid, chapter_id__in=by[sid]) if sid in by else Q(subject_id=sid)
     return cond
+
+
+MODEL_SHARE = 0.6   # of every model test: questions this student has not met in an earlier exam
+
+
+def draw_model_test(pool, user, count):
+    """Pick `count` questions from `pool` for a model test: 60% unseen model-test questions
+    (the held-back `reserved` ones this student has never had in an exam), the rest from the
+    open bank. Whichever side runs short is topped up from the other, so a test is full whenever
+    the pool is big enough."""
+    seen = ExamQuestion.objects.filter(exam__user=user).values("question_id")
+    held = list(pool.filter(reserved=True).exclude(pk__in=seen).order_by("?")[:count])
+    open_ = list(pool.filter(reserved=False).order_by("?")[:count])
+    n_held = min(len(held), round(count * MODEL_SHARE))
+    n_open = min(len(open_), count - n_held)
+    n_held = min(len(held), count - n_open)          # the bank was short: take more model questions
+    chosen = held[:n_held] + open_[:n_open]
+    random.shuffle(chosen)
+    return chosen
 
 
 def _top_students(limit, days=30):
@@ -165,15 +186,15 @@ def build(request):
         d = form.cleaned_data
         left = plans.exams_left(request.user)
         if left == 0:                                    # Free allowance used up
-            messages.warning(request, tr("এই মাসের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।"))
+            messages.warning(request, tr("এই মাসের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।")
+                             if plans.week_left(request.user) else
+                             tr("এই সপ্তাহের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।"))
             return redirect("exam_premium")
         pool = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ).filter(
             _scope([x.pk for x in d["subjects"]], [c.pk for c in d["chapters"]]))
-        if not plans.is_premium(request.user):          # held-back model-test questions are Premium only
-            pool = pool.filter(reserved=False)
         if d["source"]:
             pool = pool.filter(source=d["source"])
-        chosen = list(pool.order_by("?")[:d["count"]])
+        chosen = draw_model_test(pool, request.user, d["count"])
         if not chosen:
             form.add_error(None, "No approved questions match this selection yet.")
         else:
@@ -419,7 +440,7 @@ def premium(request):
             return redirect("exam_premium")
     mine = list(user.subscriptions.all()[:5]) if user.is_authenticated else []
     return render(request, "exams/premium.html", {
-        "form": form, "price": plans.PRICE, "per_month": round(plans.PRICE / 12), "free_exams": plans.FREE_EXAMS_PER_MONTH,
+        "form": form, "price": plans.PRICE, "per_month": round(plans.PRICE / 12), "free_exams": plans.FREE_EXAMS_PER_WEEK, "free_exams_month": plans.FREE_EXAMS_PER_MONTH,
         "active": plans.active_subscription(user), "pending": any(s.status == "pending" for s in mine),
         "mine": mine, "number": plans.pay_number()})
 

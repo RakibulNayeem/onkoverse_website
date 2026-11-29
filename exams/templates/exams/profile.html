@@ -23,7 +23,7 @@
     </div>
     <div class="paper" style="margin-bottom:1rem"><h3 style="margin-bottom:.4rem">{% t "আমার প্ল্যান" %}</h3>
       {% if is_premium %}<p class="muted">{% t "প্রিমিয়াম চালু আছে" %}{% if premium_until %} — {% t "মেয়াদ শেষ" %}: <b>{{ premium_until|date:"j M Y" }}</b>{% endif %}</p>
-      {% else %}<p class="muted">{% t "ফ্রি প্ল্যান" %} · {% t "এই মাসে বাকি পরীক্ষা" %}: <b>{{ exams_left|bn }}</b></p><a class="btn pri" href="{% url 'exam_premium' %}">{% t "প্রিমিয়াম নাও — ৳১৯৯ / বছর" %}</a>{% endif %}</div>
+      {% else %}<p class="muted">{% t "ফ্রি প্ল্যান" %} · {% t "এই সপ্তাহে বাকি পরীক্ষা" %}: <b>{{ exams_left|bn }}</b></p><a class="btn pri" href="{% url 'exam_premium' %}">{% t "প্রিমিয়াম নাও — ৳১৯৯ / বছর" %}</a>{% endif %}</div>
     {% if can_panel %}
     <div class="paper"><h3 style="margin-bottom:.4rem">{% t "অ্যাডমিন প্যানেল" %}</h3>
       <p class="muted" style="margin-bottom:.8rem">{% t "আপনার ভূমিকা" %}: <b>{{ role }}</b></p>

@@ -1,0 +1,16 @@
+# Source: Newton Guide SSC Physics chapter-wise model tests, chapter 3 (SQ); extracted from the scanned book.
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book gives no answers.
+@track ssc এসএসসি academic
+@subject পদার্থবিজ্ঞান
+@chapter 3 বল
+@bank নিউটন গাইড মডেল টেস্ট ২০২৬ — অধ্যায় ৩
+@reserved 1
+
+1 ||  || স্পর্শ বল ও অস্পর্শ বলের মধ্যে পার্থক্য লিখ। ||
+2 ||  || বলের সাম্যাবস্থা বলতে কী বুঝ? ||
+3 ||  || 1500 kg ভরের একটি গাড়ি 72 km h⁻¹ বেগে গতিশীল হলে এর ভরবেগ কত হবে? ||
+4 ||  || বল প্রয়োগ না করলে ত্বরণ শূন্য হয়— ব্যাখ্যা কর। ||
+5 ||  || বস্তুর ওজনের সাথে ঘর্ষণ বলের সম্পর্ক ব্যাখ্যা কর। ||
+6 ||  || একটি তলের ঘর্ষণ সহগ 0.1। ঐ তলের উপর দিয়ে 10 kg ভরের কোনো বস্তু গতিশীল হলে ঘর্ষণ বলের মান নির্ণয় কর। ||
+7 ||  || গাড়ির টায়ারের পৃষ্ঠে খাঁজ কাটা থাকে কেন— ব্যাখ্যা কর। ||

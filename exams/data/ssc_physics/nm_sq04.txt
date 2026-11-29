@@ -1,0 +1,16 @@
+# Source: Newton Guide SSC Physics chapter-wise model tests, chapter 4 (SQ); extracted from the scanned book.
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book gives no answers.
+@track ssc এসএসসি academic
+@subject পদার্থবিজ্ঞান
+@chapter 4 কাজ, ক্ষমতা ও শক্তি
+@bank নিউটন গাইড মডেল টেস্ট ২০২৬ — অধ্যায় ৪
+@reserved 1
+
+1 ||  || ধনাত্মক কাজ বলতে কী বুঝ? ||
+2 ||  || গতিশক্তি বলতে কী বুঝ? ||
+3 ||  || বিভবশক্তি বলতে কী বুঝ? ||
+4 ||  || ফসিল জ্বালানি বলতে কি বুঝ? ||
+5 ||  || সৌরকোষের কয়েকটি ব্যবহার লিখ। ||
+6 ||  || এক অশ্ব ক্ষমতা বলতে কী বুঝায়? ব্যাখ্যা কর। ||
+7 ||  || 5 kg ভরের একটি বস্তুকে 50 m s⁻¹ বেগে খাড়া উপরের দিকে ছুড়ে দিলে সর্বোচ্চ উচ্চতায় এর যান্ত্রিক শক্তি কত হবে? ||

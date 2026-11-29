@@ -6,6 +6,7 @@ from django.utils import timezone
 
 PRICE = 199                 # taka, for one year
 DAYS = 365
+FREE_EXAMS_PER_WEEK = 1
 FREE_EXAMS_PER_MONTH = 3
 
 
@@ -20,12 +21,25 @@ def is_premium(user):
     return bool(user.is_authenticated and (user.is_staff or active_subscription(user)))
 
 
+def _left(user, limit, since):
+    return max(0, limit - user.exams.filter(created__gte=since).count())
+
+
+def week_left(user):
+    return _left(user, FREE_EXAMS_PER_WEEK, timezone.now() - timedelta(days=7))
+
+
+def month_left(user):
+    start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    return _left(user, FREE_EXAMS_PER_MONTH, start)
+
+
 def exams_left(user):
-    """Timed exams a Free student can still start this month (None = unlimited)."""
+    """Timed exams a Free student can still start: 1 per rolling week and 3 per calendar month,
+    whichever runs out first (None = unlimited)."""
     if is_premium(user):
         return None
-    start = timezone.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    return max(0, FREE_EXAMS_PER_MONTH - user.exams.filter(created__gte=start).count())
+    return min(week_left(user), month_left(user))
 
 
 def approve(sub):

@@ -1,0 +1,16 @@
+# Source: Newton Guide SSC Physics chapter-wise model tests, chapter 2 (SQ); extracted from the scanned book.
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book gives no answers.
+@track ssc এসএসসি academic
+@subject পদার্থবিজ্ঞান
+@chapter 2 গতি
+@bank নিউটন গাইড মডেল টেস্ট ২০২৬ — অধ্যায় ২
+@reserved 1
+
+1 ||  || কোনো বস্তুর স্থিতি ও গতির মধ্যে পার্থক্য লেখ। ||
+2 ||  || পর্যাবৃত্ত গতি কি? উদাহরণসহ লিখ। ||
+3 ||  || স্কেলার রাশি ও ভেক্টর রাশির মধ্যে ২টি পার্থক্য লেখ। ||
+4 ||  || গড় দ্রুতি ব্যাখ্যা কর। ||
+5 ||  || বায়ুতে শব্দের বেগ একটি সুষম বেগ— ব্যাখ্যা কর। ||
+6 ||  || একটি চলন্ত গাড়ি 54 km h⁻¹ বেগে 5 s এ 4 m s⁻² ত্বরণ সৃষ্টি করে। গাড়িটির শেষ বেগ কত হবে? ||
+7 ||  || পড়ন্ত বস্তুর দ্বিতীয় সূত্রটি বিবৃত কর। ||

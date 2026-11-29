@@ -1,0 +1,16 @@
+# Source: Newton Guide SSC Physics chapter-wise model tests, chapter 1 (SQ); extracted from the scanned book.
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book gives no answers.
+@track ssc এসএসসি academic
+@subject পদার্থবিজ্ঞান
+@chapter 1 ভৌত রাশি এবং তাদের পরিমাপ
+@bank নিউটন গাইড মডেল টেস্ট ২০২৬ — অধ্যায় ১
+@reserved 1
+
+1 ||  || একটি বস্তুর দৈর্ঘ্য মেপে 7 mm পাওয়া গেল। বস্তুটির চূড়ান্ত ত্রুটি 0.5 mm হলে, আপেক্ষিক ত্রুটি কত? ||
+2 ||  || স্ক্রুগজ বলতে কী বুঝ? ||
+3 ||  || ভার্নিয়ার ধ্রুবক কী? ||
+4 ||  || ক্ষমতা মৌলিক রাশি নাকি লব্ধ রাশি? ||
+5 ||  || মৌলিক রাশি ও লব্ধ রাশির মধ্যে দুটি পার্থক্য লিখ। ||
+6 ||  || পদার্থবিজ্ঞানের উদ্দেশ্যগুলো লেখ। ||
+7 ||  || পদার্থবিজ্ঞানের মূল অংশগুলো কী কী? ||

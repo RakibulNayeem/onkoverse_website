@@ -1,0 +1,16 @@
+# Source: Newton Guide SSC Physics chapter-wise model tests, chapter 5 (SQ); extracted from the scanned book.
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book gives no answers.
+@track ssc এসএসসি academic
+@subject পদার্থবিজ্ঞান
+@chapter 5 পদার্থের অবস্থা ও চাপ
+@bank নিউটন গাইড মডেল টেস্ট ২০২৬ — অধ্যায় ৫
+@reserved 1
+
+1 ||  || ক্ষেত্রফল কমলে চাপ বাড়ে কেন? ||
+2 ||  || 1 kg পানিতে 250 gm লবণ গুলে দিলে আয়তন হলো 1200 cm³। পানির ঘনত্ব কত হবে? ||
+3 ||  || আর্কিমিডিসের নীতিটি বিবৃত কর। ||
+4 ||  || টরিসেলির শূন্যস্থান বলতে কী বুঝায়? ||
+5 ||  || স্থিতিস্থাপক সীমা বলতে কী বুঝায়? ||
+6 ||  || বাল্ক মডুলাস কী ব্যাখ্যা কর। ||
+7 ||  || একটি ইস্পাতের তারের দৈর্ঘ্য 2 m। প্রস্থচ্ছেদের ক্ষেত্রফল 1.5 mm²। তারটির প্রান্তে 30 N বল প্রয়োগ করলে এর দৈর্ঘ্য বৃদ্ধি নির্ণয় কর। [তারের ইয়ং মডুলাস, Y = 2 × 10¹¹ N m⁻²] ||
