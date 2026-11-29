@@ -7,14 +7,20 @@
     {% for c in chips %}<span class="tag hl">{{ c }}</span>{% endfor %}
     <a class="btn sm" href="{% url 'exam_build' %}?mode=quick"><i class="bi bi-sliders"></i> {% t "বিষয়/অধ্যায় বদলাও" %}</a></div></div></div>
 <section class="sec"><div class="wrap" style="max-width:780px">
-  <div class="tally"><span class="chip2">{{ page.paginator.count|bn }}{% t "টি প্রশ্ন" %}</span><span class="chip2 ok"><i class="bi bi-check-lg"></i><b id="t-ok">{% t "০" %}</b></span><span class="chip2 no"><i class="bi bi-x-lg"></i><b id="t-no">{% t "০" %}</b></span>
-    <span class="pbar"><i id="t-bar"></i></span><span class="chip2"><b id="t-pct">{% t "০" %}%</b></span><span class="chip2">🔥 <b id="t-streak">{% t "০" %}</b></span><span class="chip2">⭐ <b id="t-pts">{% t "০" %}</b></span></div>
+  <nav class="tabs-u" style="margin-bottom:.8rem">{% for tb in type_tabs %}<a class="{% if tb.type == kind %}on{% endif %}" href="?{{ tb.qs }}">{{ tb.label }} ({{ tb.n|bn }})</a>{% endfor %}</nav>
+  {% if chapter_tabs|length > 1 %}<div class="pills-w"><button type="button" class="pl-arr" data-d="-1" aria-label="←"><i class="bi bi-chevron-left"></i></button>
+    <div class="pills">{% for c in chapter_tabs %}<a class="pill {% if c.on %}on{% endif %}" href="?{{ c.qs }}">{{ c.name }} ({{ c.n|bn }})</a>{% endfor %}</div>
+    <button type="button" class="pl-arr" data-d="1" aria-label="→"><i class="bi bi-chevron-right"></i></button></div>{% endif %}
+  {% if kind == 'mcq' %}<div class="tally"><span class="chip2">{{ page.paginator.count|bn }}{% t "টি প্রশ্ন" %}</span><span class="chip2 ok"><i class="bi bi-check-lg"></i><b id="t-ok">{% t "০" %}</b></span><span class="chip2 no"><i class="bi bi-x-lg"></i><b id="t-no">{% t "০" %}</b></span>
+    <span class="pbar"><i id="t-bar"></i></span><span class="chip2"><b id="t-pct">{% t "০" %}%</b></span><span class="chip2">🔥 <b id="t-streak">{% t "০" %}</b></span><span class="chip2">⭐ <b id="t-pts">{% t "০" %}</b></span></div>{% else %}<div class="tally"><span class="chip2">{{ page.paginator.count|bn }}{% t "টি প্রশ্ন" %}</span></div>{% endif %}
   {% for q in page %}
-  <div class="paper qcard pq" data-correct="{{ q.correct }}">
+  <div class="paper qcard{% if q.qtype == 'mcq' %} pq{% endif %}" data-correct="{{ q.correct }}">
     <div class="qmeta"><span class="tag hl">{{ q.subject.name }}</span>{% if q.chapter %}<span class="tag">{{ q.chapter.name }}</span>{% endif %}{% if q.refs %}<span class="tag">{{ q.refs }}</span>{% elif q.source %}<span class="tag">{{ q.source.name }}</span>{% endif %}</div>
     <div class="qtext"><span class="qno">{{ page.start_index|add:forloop.counter0|bn }}.</span> {{ q.text|linebreaksbr }}</div>
-    {% for k, v in q.options %}<button type="button" class="opt" data-k="{{ k }}"><span class="bub">{{ k|bnletter }}</span><span>{{ v }}</span></button>{% endfor %}
+    {% if q.qtype == 'mcq' %}    {% for k, v in q.options %}<button type="button" class="opt" data-k="{{ k }}"><span class="bub">{{ k|bnletter }}</span><span>{{ v }}</span></button>{% endfor %}
     <div class="note" hidden><b>{% t "সঠিক উত্তর" %}: {{ q.correct|bnletter }}</b>{% if q.explanation %} — {{ q.explanation|linebreaksbr }}{% endif %}</div>
+    {% else %}{% if q.qtype == 'sq' %}<details class="faq"><summary><span>{% t "সমাধান দেখো" %}</span></summary><p>{{ q.explanation|default:"মডেল উত্তর শীঘ্রই যোগ হবে।"|linebreaksbr }}</p></details>{% endif %}
+    {% for p in q.parts %}{% if part == None or part == forloop.counter0 %}<details class="faq" style="margin-bottom:.5rem"><summary><span>{{ forloop.counter0|add:97|stringformat:"c" }}. {{ p.q }}</span><span class="tag">{{ p.marks|bn }}</span></summary><p>{{ p.answer|default:"মডেল উত্তর শীঘ্রই যোগ হবে।"|linebreaksbr }}</p></details>{% endif %}{% endfor %}{% endif %}
   </div>
   {% empty %}<div class="paper" style="text-align:center"><p class="muted">{% t "এই নির্বাচনে এখনো কোনো প্রশ্ন নেই।" %}</p></div>{% endfor %}
   <div class="pager">
@@ -23,4 +29,4 @@
   </div>
 </div></section>
 {% endblock %}
-{% block scripts %}<script>window.tally={ok:0,done:0};{% include "exams/_quiz.js" %}</script>{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.pl-arr').forEach(function(b){b.addEventListener('click',function(){var p=document.querySelector('.pills');p.scrollBy({left:b.dataset.d*240,behavior:'smooth'})})});var on=document.querySelector('.pill.on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});</script><script>window.tally={ok:0,done:0};{% include "exams/_quiz.js" %}</script>{% endblock %}

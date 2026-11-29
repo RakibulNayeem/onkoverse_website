@@ -48,7 +48,7 @@ class Chapter(models.Model):
 
 class Source(models.Model):
     """Where a question came from: 'Dhaka University 2022-23', 'Dhaka Board 2023'."""
-    KINDS = [("university", "বিশ্ববিদ্যালয়"), ("board", "বোর্ড"), ("job", "চাকরি"), ("other", "অন্যান্য")]
+    KINDS = [("university", "বিশ্ববিদ্যালয়"), ("board", "বোর্ড"), ("school", "স্কুল"), ("madrasa", "মাদ্রাসা"), ("job", "চাকরি"), ("other", "অন্যান্য")]
     name = models.CharField(max_length=150, unique=True)
     kind = models.CharField(max_length=12, choices=KINDS, default="university", db_index=True)
     year = models.PositiveSmallIntegerField(null=True, blank=True, help_text="Exam year, for boards and past papers.")
@@ -154,8 +154,10 @@ class Exam(models.Model):
         return round(100 * self.correct / self.total) if self.total else 0
 
     def submit(self, answers):
-        """Grade `answers` ({question_id: 'a'..'d'}) and close the exam."""
-        rows = list(self.items.select_related("question"))
+        """Grade `answers` ({question_id: 'a'..'d'}) and close the exam. Only MCQs are marked: CQ and SQ
+        items are written on paper and checked by the student against the model answers on the result
+        page, so they never count towards the score, accuracy or points."""
+        rows = [r for r in self.items.select_related("question") if r.question.qtype == Question.MCQ]
         for row in rows:
             row.chosen = answers.get(row.question_id, "")
             row.is_correct = (row.chosen == row.question.correct) if row.chosen else None
@@ -204,7 +206,7 @@ class Profile(models.Model):
     @property
     def bank_tabs(self):
         """Bank tabs this student sees: university/job institutions only matter after school."""
-        return ("subject", "board", "institution") if self.level in ("", "hsc") else ("subject", "board")
+        return ("subject", "institution") if self.level in ("", "hsc") else ("subject",)
 
     def __str__(self):
         return f"Profile of {self.user}"

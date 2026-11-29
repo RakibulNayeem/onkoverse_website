@@ -1,14 +1,16 @@
 import random
+import re
 
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.views import redirect_to_login
 from django.core.paginator import Paginator
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.db.models import Count, F, Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 from django.utils import timezone
 
 from . import roles
@@ -119,7 +121,7 @@ def bank(request):
         return sorted(items, key=lambda x: x.name)
 
     prof = getattr(request.user, "profile", None) if request.user.is_authenticated else None
-    tabs = prof.bank_tabs if prof else ("subject", "board", "institution")   # school levels have no institution tab
+    tabs = prof.bank_tabs if prof else ("subject", "institution")   # school levels have no institution tab; boards live under each subject
     tab = request.GET.get("tab") if request.GET.get("tab") in tabs else "subject"
     letters = {}
     for x in by_kind("university"):          # Bangla alphabetical order, grouped by first letter
@@ -138,41 +140,172 @@ def bank(request):
 
 
 def subject_detail(request, pk):
+    """Subject page: MCQ / CQ / SQ switch in place; each shows chapterwise, school, madrasa and board
+    lists with practice and test buttons."""
     subject = get_object_or_404(Subject.objects.select_related("track"), pk=pk)
-    chapters = subject.chapters.annotate(n=Count("questions", filter=Q(
-        questions__status=Question.APPROVED, questions__qtype=Question.MCQ, questions__reserved=False)))
-    total = subject.questions.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False).count()
-    sources = Source.objects.filter(questions__subject=subject, questions__status=Question.APPROVED,
-                                    questions__reserved=False)\
-        .annotate(n=Count("questions")).distinct()
+    labels = {"chapter": tr("অধ্যায় ভিত্তিক"), "school": tr("স্কুল"), "madrasa": tr("মাদ্রাসা"), "board": tr("বোর্ড")}
+    types = []
+    for t, label in ((Question.MCQ, "MCQ"), (Question.CQ, tr("সৃজনশীল")), (Question.SQ, tr("সংক্ষিপ্ত প্রশ্ন"))):
+        rows = _paper_rows(subject, t)
+        if rows.get("chapter") or any(rows.get(k) for k in SUBJECT_TABS):
+            types.append({"type": t, "label": label, "n": sum(r["n"] for r in rows.get("chapter", [])),
+                          "tabs": [(k, labels[k], rows[k]) for k in SUBJECT_TABS if rows.get(k)]})
+            if t == Question.CQ:        # ক / খ: practise just that part of every creative question (no timed test)
+                for i, label in enumerate(("ক (জ্ঞানমূলক)", "খ (অনুধাবন)")):
+                    types.append({**types[-1 - i], "type": f"cq{i}", "qtype": "cq", "part": i, "label": tr(label)})
+    want = request.GET.get("type")
+    for t in types:
+        t.setdefault("qtype", t["type"])
     return render(request, "exams/subject.html", {
-        "subject": subject, "chapters": chapters, "total": total, "sources": sources})
+        "subject": subject, "types": types,
+        "active": want if any(t["type"] == want for t in types) else (types[0]["type"] if types else "")})
+
+
+TYPES = (Question.MCQ, Question.CQ, Question.SQ)
+# Default time per question when a test does not set its own: MCQ 1 min, CQ 25 min, SQ 3 min.
+MINUTES_PER = {Question.MCQ: 1, Question.CQ: 25, Question.SQ: 3}
+
+
+def _qtype(request):
+    t = request.GET.get("type")
+    return t if t in TYPES else Question.MCQ
 
 
 def practice(request):
-    """Questions with instant answers. Without a selection, start at the subject list."""
+    """Questions with instant answers (MCQ) or model answers to reveal (CQ / SQ), switchable by
+    `type`. Without a selection, start at the subject list."""
     subject_ids = [int(x) for x in request.GET.getlist("subject") if x.isdigit()]
     chapter_ids = [int(x) for x in request.GET.getlist("chapter") if x.isdigit()]
     source_id = request.GET.get("source", "")
+    kind = _qtype(request)
+    part = int(request.GET["part"]) if request.GET.get("part", "") in ("0", "1") and kind == Question.CQ else None
     if not (subject_ids or chapter_ids or source_id):
-        return redirect(reverse("exam_build") + "?mode=quick")
-    qs = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False).select_related(
-        "subject", "chapter", "source")
+        return redirect(reverse("exam_build") + "?mode=quick" + (f"&type={kind}" if kind != Question.MCQ else ""))
+    scope = Question.objects.filter(status=Question.APPROVED, reserved=False)
     if subject_ids:
-        qs = qs.filter(_scope(subject_ids, chapter_ids))
+        scope = scope.filter(_scope(subject_ids, chapter_ids))
     elif chapter_ids:
-        qs = qs.filter(chapter_id__in=chapter_ids)
+        scope = scope.filter(chapter_id__in=chapter_ids)
     if source_id.isdigit():
-        qs = qs.filter(source_id=source_id)
+        scope = scope.filter(source_id=source_id)
+    qs = scope.filter(qtype=kind).select_related("subject", "chapter", "source")
     page = Paginator(qs.order_by("id"), 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
     params.pop("page", None)
+    have = dict(scope.values_list("qtype").annotate(n=Count("id")))
+    type_tabs = []
+    for t, label in ((Question.MCQ, "MCQ"), (Question.CQ, "সৃজনশীল"), (Question.SQ, "সংক্ষিপ্ত প্রশ্ন")):
+        p = params.copy()
+        p.pop("part", None)
+        p["type"] = t
+        type_tabs.append({"type": t, "label": label, "n": have.get(t, 0), "qs": p.urlencode()})
+    chapter_tabs = []
+    if len(subject_ids) == 1:           # chapter pills (with counts for this type) for the one subject
+        base = request.GET.copy()
+        for k in ("page", "chapter"):
+            base.pop(k, None)
+        subj_scope = scope.filter(subject_id=subject_ids[0], qtype=kind) if chapter_ids else qs
+        per = dict(subj_scope.values_list("chapter_id").annotate(n=Count("id")))
+        for c in Chapter.objects.filter(subject_id=subject_ids[0]):
+            if per.get(c.pk):
+                p = base.copy()
+                p["chapter"] = c.pk
+                chapter_tabs.append({"name": c.name, "n": per[c.pk], "qs": p.urlencode(), "on": c.pk in chapter_ids})
+        chapter_tabs.insert(0, {"name": tr("সব অধ্যায়"), "n": sum(per.values()), "qs": base.urlencode(), "on": not chapter_ids})
     chips = [s.name for s in Subject.objects.filter(pk__in=subject_ids)]
     chips += [c.name for c in Chapter.objects.filter(pk__in=chapter_ids)]
     if source_id.isdigit():
         chips += [x.name for x in Source.objects.filter(pk=source_id)]
     return render(request, "exams/practice.html", {
-        "page": page, "chips": chips, "qs": params.urlencode()})
+        "page": page, "chips": chips, "qs": params.urlencode(), "kind": kind, "part": part, "type_tabs": type_tabs,
+        "chapter_tabs": chapter_tabs})
+
+
+def _start_exam(request, title, items):
+    """Make a timed exam of `items` (MCQ first, then CQ, then SQ) for the signed-in student."""
+    order = {Question.MCQ: 0, Question.CQ: 1, Question.SQ: 2}
+    items = sorted(items, key=lambda q: order[q.qtype])
+    exam = Exam.objects.create(
+        user=request.user, title=title[:200],
+        duration_minutes=sum(MINUTES_PER[q.qtype] for q in items),
+        negative=0.25 if items[0].subject.track.kind == "admission" else 0)
+    ExamQuestion.objects.bulk_create(
+        ExamQuestion(exam=exam, question=q, order=i) for i, q in enumerate(items, 1))
+    return redirect("exam_take", pk=exam.pk)
+
+
+def _can_start(request):
+    """True when the student may start another exam; otherwise sets the message and returns False."""
+    if plans.exams_left(request.user) != 0:
+        return True
+    messages.warning(request, tr("এই মাসের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।")
+                     if plans.week_left(request.user) else
+                     tr("এই সপ্তাহের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।"))
+    return False
+
+
+SUBJECT_TABS = ("chapter", "school", "madrasa", "board")
+
+
+def _paper_rows(subject, qtype):
+    """For one subject and question type: {tab: [rows]} for chapterwise / school / madrasa / board.
+    A row is something the student can practise or take as a test."""
+    open_ = Q(questions__status=Question.APPROVED, questions__qtype=qtype, questions__reserved=False)
+    out = {"chapter": [{"name": c.name, "n": c.n, "key": "chapter", "id": c.pk}
+                       for c in subject.chapters.annotate(n=Count("questions", filter=open_)) if c.n]}
+    src = Q(questions__subject=subject, questions__status=Question.APPROVED, questions__qtype=qtype,
+            questions__reserved=False)
+    for x in Source.objects.filter(kind__in=SUBJECT_TABS).annotate(n=Count("questions", filter=src)
+                                                                  ).order_by("-year", "name"):
+        if x.n:
+            short = re.sub(r"\s*[০-৯0-9]{4}\s*$", "", x.name) if x.year else x.name   # the year heads the group
+            out.setdefault(x.kind, []).append({"name": short or x.name, "n": x.n, "key": "source", "id": x.pk,
+                                               "year": x.year})
+    return out
+
+
+@require_POST
+def subject_type(request, pk, qtype):
+    """Starts a timed test from one chapter or paper of a subject; the lists live on the subject page."""
+    if qtype not in TYPES:
+        raise Http404
+    subject = get_object_or_404(Subject.objects.select_related("track"), pk=pk)
+    if not request.user.is_authenticated:
+        return redirect_to_login(reverse("exam_subject", args=[pk]), "account_login")
+    if not _can_start(request):
+        return redirect("exam_premium")
+    scope = Question.objects.filter(subject=subject, qtype=qtype, status=Question.APPROVED
+                                    ).select_related("subject__track")
+    if request.POST.get("chapter", "").isdigit():
+        part = scope.filter(chapter_id=request.POST["chapter"])
+    elif request.POST.get("source", "").isdigit():
+        part = scope.filter(source_id=request.POST["source"])
+    else:
+        raise Http404
+    items = list(part.order_by("?")[:100])
+    if not items:
+        raise Http404
+    return _start_exam(request, f"{subject.name} — {dict(Question.TYPES)[qtype]}", items)
+
+
+def source_detail(request, pk):
+    """One past paper (a board year, a university, a job exam): its size, then "start exam" (the whole
+    paper as a timed test) or "view questions" (practice)."""
+    source = get_object_or_404(Source, pk=pk)
+    qs = Question.objects.filter(status=Question.APPROVED, source=source).select_related("subject__track")
+    items = list(qs.order_by("qtype", "id"))
+    if not items:
+        raise Http404
+    minutes = sum(MINUTES_PER[q.qtype] for q in items)
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.get_full_path(), "account_login")
+        if not _can_start(request):
+            return redirect("exam_premium")
+        return _start_exam(request, source.name, items)
+    return render(request, "exams/source.html", {
+        "source": source, "minutes": minutes, "n": len(items),
+        "mcq": sum(q.qtype == Question.MCQ for q in items)})
 
 
 def build(request):
@@ -190,38 +323,57 @@ def build(request):
                              if plans.week_left(request.user) else
                              tr("এই সপ্তাহের ফ্রি পরীক্ষা শেষ। আনলিমিটেড পরীক্ষার জন্য প্রিমিয়াম নাও।"))
             return redirect("exam_premium")
-        pool = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ).filter(
+        pool = Question.objects.filter(status=Question.APPROVED).filter(
             _scope([x.pk for x in d["subjects"]], [c.pk for c in d["chapters"]]))
         if d["source"]:
             pool = pool.filter(source=d["source"])
-        chosen = draw_model_test(pool, request.user, d["count"])
+        wanted = {Question.MCQ: d["count"], Question.CQ: d["cq"], Question.SQ: d["sq"]}
+        chosen = []                                     # MCQ section first, then CQ, then SQ
+        for t, n in wanted.items():
+            if n:
+                chosen += draw_model_test(pool.filter(qtype=t), request.user, n)
         if not chosen:
-            form.add_error(None, "No approved questions match this selection yet.")
+            form.add_error(None, tr("এই নির্বাচনে এখনো কোনো প্রকাশিত প্রশ্ন নেই।"))
         else:
-            if len(chosen) < d["count"]:
+            if len(chosen) < sum(wanted.values()):
                 messages.info(request, f"Only {len(chosen)} questions match - test shortened.")
             first = d["subjects"][0]
             exam = Exam.objects.create(
                 user=request.user,
                 title=", ".join(s.name for s in d["subjects"])[:200],
-                duration_minutes=d["minutes"] or len(chosen),
+                duration_minutes=d["minutes"] or sum(MINUTES_PER[q.qtype] for q in chosen),
                 negative=0.25 if first.track.kind == "admission" else 0)
             ExamQuestion.objects.bulk_create(
                 ExamQuestion(exam=exam, question=q, order=i) for i, q in enumerate(chosen, 1))
             return redirect("exam_take", pk=exam.pk)
-    ok = Q(questions__status=Question.APPROVED, questions__qtype=Question.MCQ)
-    subjects = [{"id": s.pk, "name": s.name, "track": s.track.name, "kind": s.track.kind, "n": s.n}
-                for s in Subject.objects.filter(ok).select_related("track")
-                .annotate(n=Count("questions", filter=ok, distinct=True)).distinct()]
-    chapters = [{"id": c.pk, "name": c.name, "subject": c.subject_id, "n": c.n}
+    # Per type, how many questions practice can show ("p": open bank only) and a test can draw
+    # from ("t": the bank plus held-back model-test questions). Ordered MCQ, CQ, SQ.
+    def counts(rel):
+        ok = {f"{rel}__status": Question.APPROVED}
+        out = {}
+        for t in TYPES:
+            out[f"t_{t}"] = Count(rel, filter=Q(**ok, **{f"{rel}__qtype": t}), distinct=True)
+            out[f"p_{t}"] = Count(rel, filter=Q(**ok, **{f"{rel}__qtype": t, f"{rel}__reserved": False}),
+                                  distinct=True)
+        return out
+
+    def row(o):
+        return {"p": ",".join(str(getattr(o, f"p_{t}")) for t in TYPES),
+                "t": ",".join(str(getattr(o, f"t_{t}")) for t in TYPES),
+                "n": sum(getattr(o, f"t_{t}") for t in TYPES)}
+
+    subjects = [{"id": s.pk, "name": s.name, "track": s.track.name, "kind": s.track.kind, **row(s)}
+                for s in Subject.objects.filter(questions__status=Question.APPROVED).distinct()
+                .select_related("track").annotate(**counts("questions"))]
+    chapters = [{"id": c.pk, "name": c.name, "subject": c.subject_id, **row(c)}
                 for c in Chapter.objects.filter(subject__in=[s["id"] for s in subjects])
-                .annotate(n=Count("questions", filter=Q(questions__status=Question.APPROVED,
-                                                        questions__qtype=Question.MCQ)))]
+                .annotate(**counts("questions"))]
     return render(request, "exams/build.html", {
         "form": form, "subjects": subjects, "chapters": chapters,
-        "picked": [int(x) for x in picked if str(x).isdigit()],
+        "picked_subjects": [int(x) for x in picked if str(x).isdigit()],
         "picked_chapters": [int(x) for x in request.POST.getlist("chapters") if x.isdigit()],
-        "picked_count": request.POST.get("count", "25"),
+        "picked": {k: request.POST.get(k, "") for k in ("count", "cq", "sq")},
+        "qtype": _qtype(request),
         "mode": "quick" if request.GET.get("mode") == "quick" else "mock",
         "exams_left": plans.exams_left(request.user) if request.user.is_authenticated else None})
 
@@ -247,6 +399,8 @@ def result(request, pk):
     if not exam.submitted_at:
         return redirect("exam_take", pk=pk)
     items = list(exam.items.select_related("question", "question__chapter"))
+    written = [i for i in items if i.question.qtype != Question.MCQ]
+    items = [i for i in items if i.question.qtype == Question.MCQ]
     by_chapter = {}
     for i in items:
         name = i.question.chapter.name if i.question.chapter else "General"
@@ -254,7 +408,7 @@ def result(request, pk):
         row[1] += 1
         row[0] += i.is_correct is True
     return render(request, "exams/result.html", {
-        "exam": exam, "items": items,
+        "exam": exam, "items": items, "written": written,
         "by_chapter": [(n, r, t, round(100 * r / t)) for n, (r, t) in by_chapter.items()]})
 
 
@@ -266,7 +420,8 @@ def _pct(rows):
 def dashboard(request):
     """Progress page: banner and stats, this week, month calendar, subject report, badges, recent exams."""
     me = request.user
-    graded = ExamQuestion.objects.filter(exam__user=me, exam__submitted_at__isnull=False)
+    graded = ExamQuestion.objects.filter(exam__user=me, exam__submitted_at__isnull=False,
+                                         question__qtype=Question.MCQ)   # written items are not marked
     stats = dict(total=Count("id"), right=Count("id", filter=Q(is_correct=True)))
     subjects = _pct(graded.values(name=F("question__subject__name")).annotate(**stats).order_by("name"))
     chapters = _pct(graded.filter(question__chapter__isnull=False).values(
@@ -358,28 +513,13 @@ def friends(request):
 
 
 def cq_practice(request):
-    kinds = (Question.CQ, Question.SQ)       # creative and short questions share this page
-    kind = request.GET.get("type") if request.GET.get("type") in kinds else ""
-    qs = Question.objects.filter(status=Question.APPROVED, qtype__in=[kind] if kind else kinds, reserved=False).select_related(
-        "subject", "chapter", "source")
-    subject = request.GET.get("subject")
-    chapter = request.GET.get("chapter")
-    source = request.GET.get("source")
-    if subject:
-        qs = qs.filter(subject_id=subject)
-    if chapter:
-        qs = qs.filter(chapter_id=chapter)
-    if source:
-        qs = qs.filter(source_id=source)
-    page = Paginator(qs.order_by("?" if request.GET.get("shuffle") else "-id"), 10)\
-        .get_page(request.GET.get("page"))
-    return render(request, "exams/cq.html", {
-        "page": page, "subjects": Subject.objects.filter(
-            questions__qtype__in=kinds, questions__status=Question.APPROVED, questions__reserved=False).distinct(),
-        "chapters": Chapter.objects.filter(subject_id=subject) if subject else [],
-        "sources": Source.objects.filter(
-            questions__qtype__in=kinds, questions__status=Question.APPROVED, questions__reserved=False).distinct(),
-        "sel": {"subject": subject or "", "chapter": chapter or "", "source": source or "", "type": kind}})
+    """Old address of the separate CQ page: CQ and SQ now live in practice, under the type switch."""
+    params = request.GET.copy()
+    if params.get("type") not in (Question.CQ, Question.SQ):
+        params["type"] = Question.CQ
+    for k in ("page", "shuffle"):
+        params.pop(k, None)
+    return redirect(reverse("exam_practice") + "?" + params.urlencode())
 
 
 @login_required(login_url="account_login")
@@ -391,7 +531,7 @@ def profile(request):
         messages.success(request, tr("প্রোফাইল সংরক্ষণ করা হয়েছে।"))
         return redirect("exam_profile")
     done = request.user.exams.filter(submitted_at__isnull=False)
-    totals = ExamQuestion.objects.filter(exam__in=done).aggregate(
+    totals = ExamQuestion.objects.filter(exam__in=done, question__qtype=Question.MCQ).aggregate(
         n=Count("id"), right=Count("id", filter=Q(is_correct=True)))
     return render(request, "exams/profile.html", {
         "form": form, "role": roles.label(request.user), "role_key": roles.role(request.user),

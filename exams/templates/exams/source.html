@@ -1,0 +1,13 @@
+{% extends "exams/base.html" %}{% load bn %}
+{% block title %}{{ source.name }}{% endblock %}
+{% block body %}
+<div class="pagehead"><div class="wrap"><a class="back" href="{% url 'exam_bank' %}" aria-label="{% t "ফিরে যাও" %}" title="{% t "ফিরে যাও" %}"><i class="bi bi-arrow-left"></i></a><div class="crumb"><a href="{% url 'exam_bank' %}">{% t "প্রশ্নব্যাংক" %}</a></div><h1>{{ source.name }}</h1></div></div>
+<section class="sec"><div class="wrap" style="max-width:560px">
+  <div class="paper" style="display:flex;justify-content:space-around;text-align:center;gap:1rem;margin-bottom:1rem">
+    <span><i class="bi bi-stopwatch"></i> <b>{{ minutes|bn }}</b> {% t "মিনিট" %}</span>
+    <span><i class="bi bi-pencil-square"></i> <b>{{ n|bn }}</b> {% t "টি প্রশ্ন" %}</span>
+    <span><i class="bi bi-award"></i> {% t "মার্কস" %} <b>{{ mcq|bn }}</b></span></div>
+  <form method="post">{% csrf_token %}<button class="btn pri" style="width:100%;justify-content:center;margin-bottom:.7rem">{% t "পরীক্ষা শুরু করো" %}</button></form>
+  <a class="btn" style="width:100%;justify-content:center" href="{% url 'exam_practice' %}?source={{ source.pk }}">{% t "প্রশ্ন দেখো" %}</a>
+</div></section>
+{% endblock %}

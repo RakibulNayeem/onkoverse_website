@@ -15,7 +15,7 @@
 {% block head %}{% endblock %}
 </head>
 <body>
-{% url 'exam_home' as u_home %}{% url 'exam_practice' as u_prac %}{% url 'exam_bank' as u_bank %}{% url 'exam_build' as u_build %}{% url 'exam_cq' as u_cq %}{% url 'exam_leaderboard' as u_lb %}{% url 'exam_dashboard' as u_me %}
+{% url 'exam_home' as u_home %}{% url 'exam_practice' as u_prac %}{% url 'exam_bank' as u_bank %}{% url 'exam_build' as u_build %}{% url 'exam_leaderboard' as u_lb %}{% url 'exam_dashboard' as u_me %}
 {% if user.is_authenticated %}<div class="bellmenu" id="bellmenu" hidden role="dialog" aria-label="{% t "নোটিফিকেশন" %}">
   <div class="bm-h">{% t "নোটিফিকেশন" %}</div>
   {% for n in hud.notes %}<a href="{{ n.url }}"><i class="bi bi-{{ n.icon }}"></i><span>{{ n.text }}</span></a>{% empty %}<p class="muted" style="padding:.8rem 1rem;margin:0">{% t "কোনো নতুন নোটিফিকেশন নেই।" %}</p>{% endfor %}
@@ -43,7 +43,6 @@
     <a href="{{ u_bank }}" class="{% if request.path == u_bank %}on{% endif %}" data-tip="{% t "প্রশ্নব্যাংক" %}" aria-label="{% t "প্রশ্নব্যাংক" %}"><i class="bi bi-archive"></i><span>{% t "প্রশ্নব্যাংক" %}</span></a>
     <a href="{{ u_build }}?mode=quick" class="{% if request.path == u_prac or request.path == u_build and request.GET.mode == 'quick' %}on{% endif %}" data-tip="{% t "প্র্যাকটিস" %}" aria-label="{% t "প্র্যাকটিস" %}"><i class="bi bi-pencil-square"></i><span>{% t "প্র্যাকটিস" %}</span></a>
     <a href="{{ u_build }}" class="{% if request.path == u_build and request.GET.mode != 'quick' %}on{% endif %}" data-tip="{% t "মডেল টেস্ট" %}" aria-label="{% t "মডেল টেস্ট" %}"><i class="bi bi-stopwatch"></i><span>{% t "মডেল টেস্ট" %}</span></a>
-    <a href="{{ u_cq }}" class="{% if request.path == u_cq %}on{% endif %}" data-tip="{% t "সৃজনশীল" %}" aria-label="{% t "সৃজনশীল" %}"><i class="bi bi-journal-text"></i><span>{% t "সৃজনশীল" %}</span></a>
     <a href="{{ u_lb }}" class="{% if request.path == u_lb %}on{% endif %}" data-tip="{% t "মেধাতালিকা" %}" aria-label="{% t "মেধাতালিকা" %}"><i class="bi bi-trophy"></i><span>{% t "মেধাতালিকা" %}</span></a>
     <a href="{{ u_me }}" class="{% if request.path == u_me %}on{% endif %}" data-tip="{% t "আমার অগ্রগতি" %}" aria-label="{% t "আমার অগ্রগতি" %}"><i class="bi bi-graph-up-arrow"></i><span>{% t "আমার অগ্রগতি" %}</span></a>
     {% url 'exam_premium' as u_plan %}<a href="{{ u_plan }}" class="{% if request.path == u_plan %}on{% endif %}" data-tip="{% t "প্ল্যান" %}" aria-label="{% t "প্ল্যান" %}"><i class="bi bi-gem"></i><span>{% t "প্ল্যান" %}</span></a>
@@ -74,7 +73,6 @@
     <a href="{{ u_bank }}" class="{% if request.path == u_bank %}on{% endif %}">{% t "প্রশ্নব্যাংক" %}</a>
     <a href="{{ u_build }}?mode=quick" class="{% if request.path == u_prac or request.path == u_build and request.GET.mode == 'quick' %}on{% endif %}">{% t "প্র্যাকটিস" %}</a>
     <a href="{{ u_build }}" class="{% if request.path == u_build and request.GET.mode != 'quick' %}on{% endif %}">{% t "মডেল টেস্ট" %}</a>
-    <a href="{{ u_cq }}" class="{% if request.path == u_cq %}on{% endif %}">{% t "সৃজনশীল" %}</a>
     <a href="{{ u_lb }}" class="{% if request.path == u_lb %}on{% endif %}">{% t "মেধাতালিকা" %}</a>
   </nav>
   <div class="nav-r">
@@ -92,7 +90,7 @@
   <div class="cols">
     <div><div class="brand" style="color:#fff"><img src="{% static 'img/logo-new/mark-c-anim.svg' %}" alt="" style="border-radius:8px"><span>{% t "অন্বেষা" %}</span></div>
       <p style="margin-top:.6rem;max-width:22rem">{% t "একাডেমিক এন্ড এডমিশন কেয়ার। নিজের গতিতে প্রস্তুতি নাও, পরীক্ষার মতো করে।" %}</p></div>
-    <div><h5>{% t "প্রস্তুতি" %}</h5><a href="{{ u_build }}?mode=quick">{% t "প্র্যাকটিস" %}</a><a href="{{ u_build }}">{% t "মডেল টেস্ট" %}</a><a href="{{ u_cq }}">{% t "সৃজনশীল প্রশ্ন" %}</a></div>
+    <div><h5>{% t "প্রস্তুতি" %}</h5><a href="{{ u_build }}?mode=quick">{% t "প্র্যাকটিস" %}</a><a href="{{ u_build }}">{% t "মডেল টেস্ট" %}</a></div>
     <div><h5>{% t "প্রতিযোগিতা" %}</h5><a href="{{ u_lb }}">{% t "মেধাতালিকা" %}</a><a href="{{ u_me }}">{% t "আমার অগ্রগতি" %}</a></div>
     <div><h5>{% t "অ্যাকাউন্ট" %}</h5><a href="{% url 'account_login' %}">{% t "লগইন" %}</a><a href="{% url 'account_signup' %}">{% t "নতুন অ্যাকাউন্ট" %}</a></div>
   </div>
