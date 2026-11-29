@@ -329,6 +329,25 @@ class ShortQuestions(TestCase):
         self.assertEqual(self.client.get(reverse("exam_cq") + "?type=cq").status_code, 200)
 
 
+class ChemistryData(TestCase):
+    def test_chemistry_files_import_cleanly_and_model_tests_stay_held_back(self):
+        from django.core.management import call_command
+        data = Path(__file__).parent / "data" / "ssc_chemistry"
+        out = __import__("io").StringIO()
+        banks = [str(p) for p in sorted(data.glob("ch*.txt"))] + [str(p) for p in sorted(data.glob("mt*_mcq.txt"))]
+        call_command("import_bank", *banks, stdout=out, stderr=out)
+        call_command("import_cq", *[str(p) for p in sorted(data.glob("mt*_cq.txt"))], stdout=out)
+        call_command("import_sq", *[str(p) for p in sorted(data.glob("mt*_sq.txt"))], stdout=out)
+        call_command("import_bank", *banks, stdout=out, stderr=out)               # re-run: no duplicates
+        chem = Question.objects.filter(subject__name="রসায়ন")
+        self.assertEqual(chem.filter(qtype="mcq", reserved=False).count(), 770)   # 773 transcribed; 3 board repeats collapse
+        self.assertEqual(chem.filter(reserved=True).count(), 45 + 14 + 14)       # model-test MCQ + CQ + SQ
+        self.assertEqual(chem.filter(qtype="mcq", reserved=False).values("chapter").distinct().count(), 6)
+        for q in chem.filter(qtype="mcq"):
+            self.assertIn(q.correct, "abcd")
+            self.assertTrue(all([q.option_a, q.option_b, q.option_c, q.option_d]))
+
+
 class BankTabs(TestCase):
     def test_boards_have_their_own_tab_grouped_by_year(self):
         track = Track.objects.create(name="SSC", slug="ssc", kind="academic")
