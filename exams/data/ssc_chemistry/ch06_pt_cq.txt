@@ -1,5 +1,6 @@
 # Source: Udvash SSC 2026 Chemistry Question Bank, chapter 6 প্র্যাকটিস টেস্ট CQ (book p. 161 = PDF p. 165). Beaker figures are described in words.
 # Printed answers (CQ উত্তরমালা, p. 163) are filled in where the book gives one. Q2's stem prints "Na₃CO₃", which is a typo for Na₂CO₃ (the printed 448 mL answer only works with Na₂CO₃).
+# Q2 (i): the book calls X a "হাইড্রোকার্বন" yet gives an oxygen percentage; it is written here as "যৌগ".
 @track ssc এসএসসি academic
 @subject রসায়ন
 @chapter 6 মোলের ধারণা ও রাসায়নিক গণনা

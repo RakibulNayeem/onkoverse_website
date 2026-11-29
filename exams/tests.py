@@ -343,7 +343,7 @@ class ChemistryData(TestCase):
         chem = Question.objects.filter(subject__name="রসায়ন")
         self.assertEqual(chem.filter(qtype="mcq", reserved=False).count(), 770 + 143)   # 773 bank + 143 practice-test MCQs; 3 board repeats collapse
         self.assertEqual(chem.filter(reserved=True).count(), 45 + 14 + 14)       # model-test MCQ + CQ + SQ
-        self.assertEqual(chem.filter(qtype="sq", reserved=False).count(), 231)    # chapters 3, 4, 5 and 11 written questions
+        self.assertEqual(chem.filter(qtype="sq", reserved=False).count(), 251)    # written questions plus practice-test short questions
         self.assertEqual(chem.filter(qtype="mcq", reserved=False).values("chapter").distinct().count(), 6)
         for q in chem.filter(qtype="mcq"):
             self.assertIn(q.correct, "abcd")
@@ -351,20 +351,16 @@ class ChemistryData(TestCase):
 
 
 class BankTabs(TestCase):
-    def test_boards_have_their_own_tab_grouped_by_year(self):
+    def test_boards_are_not_a_bank_tab_and_institutions_exclude_them(self):
         track = Track.objects.create(name="SSC", slug="ssc", kind="academic")
         subj = Subject.objects.create(track=track, name="Physics")
-        for name, year in (("ঢাকা বোর্ড ২০২৪", 2024), ("রাজশাহী বোর্ড ২০২৩", 2023)):
-            src = Source.objects.create(name=name, kind="board", year=year)
-            mcq(subj, year, source=src)
+        src = Source.objects.create(name="ঢাকা বোর্ড ২০২৪", kind="board", year=2024)
+        mcq(subj, 1, source=src)
         Source.objects.create(name="ঢাকা বিশ্ববিদ্যালয়", kind="university")
-        board = self.client.get(reverse("exam_bank") + "?tab=board")
-        self.assertContains(board, "ঢাকা বোর্ড ২০২৪")
-        self.assertContains(board, "রাজশাহী বোর্ড ২০২৩")
-        self.assertNotContains(board, "ঢাকা বিশ্ববিদ্যালয়")
         inst = self.client.get(reverse("exam_bank") + "?tab=institution")
         self.assertContains(inst, "ঢাকা বিশ্ববিদ্যালয়")
-        self.assertNotContains(inst, "ঢাকা বোর্ড ২০২৪")      # boards moved out of the institution tab
+        self.assertNotContains(inst, "ঢাকা বোর্ড ২০২৪")
+        self.assertEqual(self.client.get(reverse("exam_bank") + "?tab=board").context["tab"], "subject")
         self.assertEqual(self.client.get(reverse("exam_bank")).status_code, 200)
 
 
@@ -389,18 +385,18 @@ class StudentProfile(TestCase):
     def test_school_levels_see_only_subject_and_board_tabs_and_have_no_division_for_junior_classes(self):
         self.save()
         r = self.client.get(reverse("exam_bank") + "?tab=institution")        # not allowed for SSC
-        self.assertEqual(r.context["tabs"], ("subject", "board"))
+        self.assertEqual(r.context["tabs"], ("subject",))
         self.assertEqual(r.context["tab"], "subject")
         self.save(level="c7", division="science")
         self.assertEqual(Profile.objects.get(user=self.user).division, "")                      # classes 6-8 have no division
         self.save(level="hsc")
         r = self.client.get(reverse("exam_bank") + "?tab=institution")
-        self.assertEqual(r.context["tabs"], ("subject", "board", "institution"))
+        self.assertEqual(r.context["tabs"], ("subject", "institution"))
         self.assertEqual(r.context["tab"], "institution")
 
     def test_visitors_without_a_level_see_every_tab(self):
         self.client.logout()
-        self.assertEqual(self.client.get(reverse("exam_bank")).context["tabs"], ("subject", "board", "institution"))
+        self.assertEqual(self.client.get(reverse("exam_bank")).context["tabs"], ("subject", "institution"))
 
 
 class BackButtons(TestCase):
