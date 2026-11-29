@@ -334,16 +334,16 @@ class ChemistryData(TestCase):
         from django.core.management import call_command
         data = Path(__file__).parent / "data" / "ssc_chemistry"
         out = __import__("io").StringIO()
-        banks = [str(p) for p in sorted(data.glob("ch[0-9][0-9].txt"))] + [str(p) for p in sorted(data.glob("mt*_mcq.txt"))]
+        banks = [str(p) for p in sorted(data.glob("ch[0-9][0-9].txt"))] + [str(p) for p in sorted(data.glob("ch*_pt_mcq.txt"))] + [str(p) for p in sorted(data.glob("mt*_mcq.txt"))]
         call_command("import_bank", *banks, stdout=out, stderr=out)
         call_command("import_cq", *[str(p) for p in sorted(data.glob("mt*_cq.txt"))], stdout=out)
         call_command("import_sq", *[str(p) for p in sorted(data.glob("mt*_sq.txt"))], stdout=out)
         call_command("import_sq", *[str(p) for p in sorted(data.glob("ch*_sq.txt"))], stdout=out)
         call_command("import_bank", *banks, stdout=out, stderr=out)               # re-run: no duplicates
         chem = Question.objects.filter(subject__name="রসায়ন")
-        self.assertEqual(chem.filter(qtype="mcq", reserved=False).count(), 770)   # 773 transcribed; 3 board repeats collapse
+        self.assertEqual(chem.filter(qtype="mcq", reserved=False).count(), 770 + 143)   # 773 bank + 143 practice-test MCQs; 3 board repeats collapse
         self.assertEqual(chem.filter(reserved=True).count(), 45 + 14 + 14)       # model-test MCQ + CQ + SQ
-        self.assertEqual(chem.filter(qtype="sq", reserved=False).count(), 174)    # chapters 3-5 written questions
+        self.assertEqual(chem.filter(qtype="sq", reserved=False).count(), 231)    # chapters 3, 4, 5 and 11 written questions
         self.assertEqual(chem.filter(qtype="mcq", reserved=False).values("chapter").distinct().count(), 6)
         for q in chem.filter(qtype="mcq"):
             self.assertIn(q.correct, "abcd")
