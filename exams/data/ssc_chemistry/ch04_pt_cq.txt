@@ -1,0 +1,10 @@
+# Source: Udvash SSC 2026 Chemistry Question Bank, chapter 4 প্র্যাকটিস টেস্ট CQ (book p. 80 = PDF p. 86). Q2 (a periodic-table grid), Q3 (circles) and Q4 (group boxes) are left out because their figures cannot be described exactly. Printed answers (CQ উত্তরমালা, p. 81) are used where readable.
+@track ssc এসএসসি academic
+@subject রসায়ন
+@chapter 4 পর্যায় সারণি
+@bank প্র্যাকটিস টেস্ট — পর্যায় সারণি
+Q 1 ||  || মৌল A এর পারমাণবিক সংখ্যা 19 এবং মৌল B এর পারমাণবিক সংখ্যা 35।
+ক || 1 || ল্যান্থানাইড সারির মৌল কাকে বলে? ||
+খ || 2 || ক্লোরিন একটি হ্যালোজেন মৌল- ব্যাখ্যা কর। ||
+গ || 3 || ইলেকট্রন বিন্যাসের মাধ্যমে দেখাও যে, A এবং B একই পর্যায়ে অবস্থিত। || A ও B উভয়ই চতুর্থ পর্যায়ে অবস্থিত
+ঘ || 4 || মৌল দুটির আয়নিকরণ শক্তি তুলনা কর। ||
