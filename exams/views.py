@@ -151,7 +151,10 @@ def subject_detail(request, pk):
             types.append({"type": t, "label": label, "n": sum(r["n"] for r in rows.get("chapter", [])),
                           "tabs": [(k, labels[k], rows[k]) for k in SUBJECT_TABS if rows.get(k)]})
             if t == Question.CQ:        # ক / খ: practise just that part of every creative question (no timed test)
-                for i, label in enumerate(("ক (জ্ঞানমূলক)", "খ (অনুধাবন)")):
+                # Maths creative questions have three parts (ক, গ, ঘ), so only the other subjects get a খ pill.
+                has_kha = any(len(parts) >= 4 for parts in subject.questions.filter(
+                    qtype=Question.CQ, status=Question.APPROVED, reserved=False).values_list("parts", flat=True))
+                for i, label in enumerate(("ক (জ্ঞানমূলক)", "খ (অনুধাবন)")[:2 if has_kha else 1]):
                     types.append({**types[-1 - i], "type": f"cq{i}", "qtype": "cq", "part": i, "label": tr(label)})
     want = request.GET.get("type")
     for t in types:
