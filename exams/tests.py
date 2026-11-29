@@ -27,7 +27,7 @@ class ExamFlow(TestCase):
         self.user = User.objects.create_user("stu", "s@x.com", "pw12345!")
 
     def test_pages_render(self):
-        for name in ("exam_home", "exam_leaderboard", "exam_cq", "account_login", "account_signup"):
+        for name in ("exam_home", "exam_leaderboard", "account_login", "account_signup"):
             self.assertEqual(self.client.get(reverse(name)).status_code, 200, name)
         r = self.client.get(reverse("exam_practice"))  # no selection -> start at the subject list
         self.assertRedirects(r, reverse("exam_build") + "?mode=quick", fetch_redirect_response=False)
@@ -312,7 +312,10 @@ class ImportCQ(TestCase):
             self.assertEqual(q.status, "approved")
             self.assertEqual([p["marks"] for p in q.parts], [1, 2, 3, 4])
             self.assertEqual(q.problems(), [])
-        self.assertContains(self.client.get("/cq/"), "মধ্যবিন্দু")  # newest CQ is on page 1
+        subj = Question.objects.filter(qtype="cq").first().subject_id
+        page = self.client.get(reverse("exam_practice") + f"?subject={subj}&type=cq")
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(page.context["page"].paginator.count, n)           # CQs now list inside practice
 
 
 class ShortQuestions(TestCase):
@@ -323,10 +326,10 @@ class ShortQuestions(TestCase):
         call_command("import_sq", str(data / "sq02.txt"), stdout=__import__("io").StringIO())      # re-run: no duplicates
         self.assertEqual(Question.objects.filter(qtype="sq", reserved=False).count(), 10)
         self.assertEqual(Question.objects.filter(qtype="sq", reserved=True).count(), 15)
-        page = self.client.get(reverse("exam_cq") + "?type=sq")
+        page = self.client.get(reverse("exam_practice") + f"?subject={Question.objects.filter(qtype='sq').first().subject_id}&type=sq")
         self.assertContains(page, "উপসেট বলতে কী বুঝ?")                  # a bank SQ shows with its solution
         self.assertNotContains(page, "ক্রমিক সমানুপাতী বলতে কী বুঝ?")     # a model-test SQ never does
-        self.assertEqual(self.client.get(reverse("exam_cq") + "?type=cq").status_code, 200)
+        self.assertEqual(self.client.get(reverse("exam_cq") + "?type=cq").status_code, 302)    # old page redirects to practice
 
 
 class ChemistryData(TestCase):
@@ -407,7 +410,7 @@ class BackButtons(TestCase):
         user = User.objects.create_user("b", "b@x.com", "pw12345!")
         self.client.force_login(user)
         for url in (reverse("exam_subject", args=[subj.id]), reverse("exam_track", args=[track.slug]),
-                    reverse("exam_practice") + f"?subject={subj.id}", reverse("exam_cq"), reverse("exam_bank"),
+                    reverse("exam_practice") + f"?subject={subj.id}", reverse("exam_bank"),
                     reverse("exam_dashboard"), reverse("exam_profile"), reverse("exam_leaderboard")):
             self.assertContains(self.client.get(url), 'class="back"', msg_prefix=url)
 

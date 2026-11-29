@@ -805,3 +805,28 @@ html[lang=en] .rules li::before{content:counter(r)}
 .cta.promo,[data-bs-theme="dark"] .cta.promo{background:linear-gradient(135deg,#f59e0b,#ef4444 52%,#2563eb);color:#fff;box-shadow:0 10px 30px rgba(239,68,68,.25)}
 .cta.promo h2{font-size:1.3rem;text-shadow:0 1px 2px rgba(0,0,0,.18)}.cta.promo p{opacity:.95}
 .cta.promo .btn.hl{background:#fff;color:#b91c1c;border-color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+
+/* question-type tabs + chapter pills (practice) */
+.pills-w{display:flex;align-items:center;gap:.4rem;margin-bottom:1rem}
+.pills{display:flex;gap:.5rem;overflow-x:auto;scrollbar-width:none;flex:1}
+.pills::-webkit-scrollbar{display:none}
+.pill{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:.35rem .9rem;font-weight:600;font-size:.88rem;white-space:nowrap}
+.pill.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.pl-arr{flex:0 0 auto;width:2rem;height:2rem;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+
+/* past-paper cards grouped by year (subject page): compact, one colour per year */
+.ycol{--c:#0a5c56}
+.ycol.t0{--c:#b45309}.ycol.t1{--c:#be123c}.ycol.t2{--c:#1d4ed8}.ycol.t3{--c:#6d28d9}.ycol.t4{--c:#047857}
+.ycol.t5{--c:#0e7490}.ycol.t6{--c:#a21caf}.ycol.t7{--c:#4338ca}.ycol.t8{--c:#b91c1c}.ycol.t9{--c:#0a5c56}
+.ycol .grp-h h3{color:var(--c)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.5rem}
+.pcard{display:flex;align-items:center;gap:.4rem;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:8px;padding:.4rem .5rem .4rem .7rem}
+.pcard:hover{border-color:var(--c)}
+.pn{flex:1;min-width:0;line-height:1.25}
+.pn b{display:block;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn small{color:var(--muted);font-size:.76rem;font-weight:600}
+.pb{flex:none;width:1.9rem;height:1.9rem;display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--c);cursor:pointer;font-size:.95rem}
+.pb:hover{border-color:var(--c)}
+.pb.on{background:var(--c);border-color:var(--c);color:#fff}
+.pcards.wide{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.pno{flex:none;width:1.7rem;height:1.7rem;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.82rem}

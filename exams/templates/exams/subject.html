@@ -3,15 +3,32 @@
 {% block body %}
 <div class="pagehead"><div class="wrap"><a class="back" href="{% url 'exam_bank' %}" aria-label="{% t "ফিরে যাও" %}" title="{% t "ফিরে যাও" %}"><i class="bi bi-arrow-left"></i></a><div class="crumb"><a href="{% url 'exam_home' %}">{% t "হোম" %}</a> / <a href="{% url 'exam_track' subject.track.slug %}">{{ subject.track.name }}</a></div>
   <h1>{{ subject.name }}</h1>
-  <div style="display:flex;flex-wrap:wrap;gap:.7rem;margin-top:1rem">
-    <a class="btn pri" href="{% url 'exam_practice' %}?subject={{ subject.id }}">{% t "প্র্যাকটিস" %} ({{ total|bn }})</a>
-    <a class="btn" href="{% url 'exam_build' %}?subject={{ subject.id }}"><i class="bi bi-stopwatch"></i> {% t "মডেল টেস্ট" %}</a></div></div></div>
-<section class="sec"><div class="wrap grid c2" style="align-items:start">
-  <div class="paper notebook"><h3 style="margin-bottom:.6rem">{% t "অধ্যায়" %}</h3>
-    {% for c in chapters %}<a class="leader" href="{% url 'exam_practice' %}?subject={{ subject.id }}&chapter={{ c.id }}"><span>{{ forloop.counter|bn }}. {{ c.name }}</span><span class="dots"></span><b>{{ c.n|bn }}{% t "টি" %}</b></a>
-    {% empty %}<p class="muted">{% t "অধ্যায় যোগ করা হয়নি।" %}</p>{% endfor %}</div>
-  <div><h3 style="margin-bottom:.8rem">{% t "যে প্রশ্নব্যাংকে আছে" %}</h3>
-    {% for s in sources %}<a class="paper folder" style="margin-bottom:.8rem" href="{% url 'exam_practice' %}?subject={{ subject.id }}&source={{ s.id }}"><i class="bi bi-folder2-open"></i><span><b>{{ s.name }}</b><small>{{ s.n|bn }}{% t "টি প্রশ্ন" %}</small></span></a>
-    {% empty %}<p class="muted">—</p>{% endfor %}</div>
+  <div class="pills" style="margin-top:1rem;flex-wrap:wrap">{% for t in types %}<button type="button" class="pill {% if t.type == active %}on{% endif %}" data-type="{{ t.type }}">{{ t.label }} ({{ t.n|bn }})</button>{% endfor %}
+    <a class="pill" href="{% url 'exam_build' %}?subject={{ subject.id }}"><i class="bi bi-stopwatch"></i> {% t "মডেল টেস্ট" %}</a></div></div></div>
+<section class="sec"><div class="wrap" style="max-width:900px">
+  {% for t in types %}<div class="tpanel" data-type="{{ t.type }}" {% if t.type != active %}hidden{% endif %}>
+    <nav class="tabs-u" style="margin-bottom:1rem">{% for k, l, rows in t.tabs %}<a href="#" class="stab {% if forloop.first %}on{% endif %}" data-tab="{{ k }}">{{ l }}</a>{% endfor %}</nav>
+    {% for k, l, rows in t.tabs %}<div class="spanel" data-tab="{{ k }}" {% if not forloop.first %}hidden{% endif %}>
+      {% if k == 'chapter' %}<div class="pcards wide">{% for r in rows %}<div class="pcard ycol {{ forloop.counter|tile }}"><span class="pno">{{ forloop.counter|bn }}</span><span class="pn"><b title="{{ r.name }}">{{ r.name }}</b><small>{{ r.n|bn }}{% t "টি প্রশ্ন" %}</small></span>
+        <a class="pb" title="{% t "প্র্যাকটিস" %}" href="{% url 'exam_practice' %}?subject={{ subject.pk }}&type={{ t.qtype }}{% if t.part != None %}&part={{ t.part }}{% endif %}&chapter={{ r.id }}"><i class="bi bi-pencil-square"></i></a>
+        {% if t.part == None %}<form method="post" action="{% url 'exam_subject_type' subject.pk t.qtype %}" style="margin:0">{% csrf_token %}<input type="hidden" name="chapter" value="{{ r.id }}"><button class="pb on" title="{% t "পরীক্ষা" %}"><i class="bi bi-stopwatch"></i></button></form>{% endif %}</div>{% endfor %}</div>
+      {% else %}{% regroup rows by year as years %}{% for y in years %}
+        <div class="grp ycol {{ y.grouper|default:0|tile }}"><div class="grp-h"><h3>{% if y.grouper %}{{ y.grouper|bn }}{% else %}{% t "অন্যান্য" %}{% endif %}</h3><span>{{ y.list|length|bn }}{% t "টি" %}</span></div>
+        <div class="pcards">{% for r in y.list %}<div class="pcard"><span class="pn"><b>{{ r.name }}</b><small>{{ r.n|bn }}{% t "টি প্রশ্ন" %}</small></span>
+          <a class="pb" title="{% t "প্র্যাকটিস" %}" href="{% url 'exam_practice' %}?subject={{ subject.pk }}&type={{ t.qtype }}{% if t.part != None %}&part={{ t.part }}{% endif %}&source={{ r.id }}"><i class="bi bi-pencil-square"></i></a>
+          {% if t.part == None %}<form method="post" action="{% url 'exam_subject_type' subject.pk t.qtype %}" style="margin:0">{% csrf_token %}<input type="hidden" name="source" value="{{ r.id }}"><button class="pb on" title="{% t "পরীক্ষা" %}"><i class="bi bi-stopwatch"></i></button></form>{% endif %}</div>{% endfor %}</div></div>
+      {% endfor %}{% endif %}
+    </div>{% endfor %}
+  </div>{% empty %}<div class="paper" style="text-align:center"><p class="muted">{% t "এখনো কোনো প্রশ্ন যোগ করা হয়নি।" %}</p></div>{% endfor %}
 </div></section>
 {% endblock %}
+{% block scripts %}<script>
+document.querySelectorAll('button.pill[data-type]').forEach(function(b){b.addEventListener('click',function(){
+  document.querySelectorAll('button.pill[data-type]').forEach(function(x){x.classList.toggle('on',x===b)});
+  document.querySelectorAll('.tpanel').forEach(function(p){p.hidden=p.dataset.type!==b.dataset.type});
+  history.replaceState(null,'','?type='+b.dataset.type)})});
+document.querySelectorAll('.stab').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();
+  var box=a.closest('.tpanel');
+  box.querySelectorAll('.stab').forEach(function(x){x.classList.toggle('on',x===a)});
+  box.querySelectorAll('.spanel').forEach(function(p){p.hidden=p.dataset.tab!==a.dataset.tab})})});
+</script>{% endblock %}

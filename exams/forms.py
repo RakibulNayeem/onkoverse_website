@@ -3,14 +3,9 @@ from django import forms
 from .i18n import tr_lazy as _
 from .models import Chapter, Profile, Question, Source, Subject, Subscription
 
-COUNTS = [(n, f"{n} questions") for n in (10, 20, 25, 30, 40, 50)]
-
-
 def _bank():
-    """Subjects that have at least one approved MCQ."""
-    return Subject.objects.filter(
-        questions__status=Question.APPROVED, questions__qtype=Question.MCQ
-    ).select_related("track").distinct()
+    """Subjects that have at least one approved question of any type."""
+    return Subject.objects.filter(questions__status=Question.APPROVED).select_related("track").distinct()
 
 
 class ExamForm(forms.Form):
@@ -19,9 +14,12 @@ class ExamForm(forms.Form):
                                               label="Chapters (optional)")
     source = forms.ModelChoiceField(queryset=Source.objects.none(), required=False,
                                     empty_label=_("সব প্রশ্নব্যাংক"), label="প্রশ্নব্যাংক")
-    count = forms.TypedChoiceField(choices=COUNTS, coerce=int, initial=25, label="Questions")
-    minutes = forms.IntegerField(min_value=1, max_value=240, required=False,
-                                 label="Minutes (default: 1 per question)")
+    # How many of each type the test has. `count` is the MCQ count (its name predates CQ/SQ in tests).
+    count = forms.IntegerField(min_value=0, max_value=100, initial=25, required=False, label="MCQ")
+    cq = forms.IntegerField(min_value=0, max_value=10, initial=0, required=False, label="CQ")
+    sq = forms.IntegerField(min_value=0, max_value=30, initial=0, required=False, label="SQ")
+    minutes = forms.IntegerField(min_value=1, max_value=300, required=False,
+                                 label="Minutes (default: worked out from the question mix)")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -29,7 +27,15 @@ class ExamForm(forms.Form):
         self.fields["subjects"].queryset = subjects
         self.fields["chapters"].queryset = Chapter.objects.filter(subject__in=subjects)
         self.fields["source"].queryset = Source.objects.filter(
-            questions__status=Question.APPROVED, questions__qtype=Question.MCQ).distinct()
+            questions__status=Question.APPROVED).distinct()
+
+    def clean(self):
+        d = super().clean()
+        for k in ("count", "cq", "sq"):
+            d[k] = d.get(k) or 0
+        if not (d["count"] or d["cq"] or d["sq"]):
+            raise forms.ValidationError(_("অন্তত একটি প্রশ্ন বেছে নাও।"))
+        return d
 
 
 def username_taken(name, me):
