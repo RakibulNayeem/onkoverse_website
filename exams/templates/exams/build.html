@@ -87,9 +87,9 @@ function show(st){ step=st; document.querySelectorAll('[data-step]').forEach(s=>
 function refresh(){ var m=summary();
   $('ab-info').innerHTML=m.subs.length?'<b>'+bn(m.subs.length)+'{% t "টি বিষয়</b>" %}'+(m.chCount?' · '+bn(m.chCount)+'{% t "টি অধ্যায়" %}':'')+' · '+bn(m.n)+'{% t "টি প্রশ্ন" %}':'{% t "কিছু বাছাই করা হয়নি" %}';
   $('more').hidden=step!==2; var nx=$('next');
-  if(step===1){ nx.disabled=!m.subs.length; nx.innerHTML='{% t "এগিয়ে যাও <i class=" %}"bi bi-arrow-right"></i>'; }
+  if(step===1){ nx.disabled=!m.subs.length; nx.innerHTML='{% t "এগিয়ে যাও" %} <i class="bi bi-arrow-right"></i>'; }
   if(step===2){ var s=sel(cur); nx.disabled=!(m.subs.length); nx.innerHTML=(mode==='quick'?'{% t "প্র্যাকটিস শুরু করো" %}':'{% t "এগিয়ে যাও" %}')+' <i class="bi bi-arrow-right"></i>'; }
-  if(step===3){ nx.disabled=!m.subs.length; nx.innerHTML='{% t "পরীক্ষা শুরু করো <i class=" %}"bi bi-arrow-right"></i>'; }
+  if(step===3){ nx.disabled=!m.subs.length; nx.innerHTML='{% t "পরীক্ষা শুরু করো" %} <i class="bi bi-arrow-right"></i>'; }
   $('tk-sub').textContent=m.subs.map(r=>r.dataset.name).join('، ')||'—'; $('tk-ch').textContent=m.chCount?bn(m.chCount)+'{% t "টি অধ্যায়" %}':'{% t "সব অধ্যায়" %}'; $('tk-n').textContent=bn(m.n);
   var cnt=+(form.querySelector('input[name=count]:checked')||{value:25}).value, shown=Math.min(cnt,m.n||cnt), mins=+$('minutes').value||shown;
   $('tk-cnt').textContent=bn(shown); $('tk-time').textContent=bn(mins)+'{% t " মিনিট" %}'; $('tk-neg').textContent=m.kinds.includes('admission')?'{% t "প্রতি ভুলে ০.২৫" %}':'{% t "নেই" %}'; }
