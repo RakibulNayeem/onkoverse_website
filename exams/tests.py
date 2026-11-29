@@ -1,6 +1,7 @@
 from pathlib import Path
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.utils import timezone
 from django.urls import reverse
 
 from .models import Chapter, Exam, Profile, Question, Source, Subject, Track
@@ -65,14 +66,7 @@ class ExamFlow(TestCase):
         self.assertNotContains(self.client.get(reverse("exam_subject", args=[self.subj.id])), "Model Test 1")
         self.client.force_login(self.user)
         self.client.post(reverse("exam_build"), {"subjects": [self.subj.id], "count": 50})
-        self.assertNotIn(r.pk, Exam.objects.get().items.values_list("question_id", flat=True))  # Free: no
-        from datetime import timedelta
-        from django.utils import timezone
-        from .models import Subscription
-        Subscription.objects.create(user=self.user, method="bkash", sender_number="1", txn_id="X1", status="active",
-                                    starts_at=timezone.now(), ends_at=timezone.now() + timedelta(days=30))
-        self.client.post(reverse("exam_build"), {"subjects": [self.subj.id], "count": 50})
-        self.assertIn(r.pk, Exam.objects.latest("id").items.values_list("question_id", flat=True))  # Premium: yes
+        self.assertIn(r.pk, Exam.objects.get().items.values_list("question_id", flat=True))  # every student
 
     def test_other_students_exam_is_private(self):
         exam = Exam.objects.create(user=self.user, title="t", duration_minutes=5)
@@ -457,6 +451,42 @@ def png(name="slip.png", body=b"\x89PNG\r\n\x1a\n" + b"0" * 50):
     return SimpleUploadedFile(name, body, content_type="image/png")
 
 
+class ModelTestMix(TestCase):
+    """Every model test is 60% unseen model-test questions and 40% open-bank questions."""
+    def setUp(self):
+        track = Track.objects.create(name="SSC", slug="ssc3", kind="academic")
+        self.subj = Subject.objects.create(track=track, name="Physics")
+        self.bank = [mcq(self.subj, i) for i in range(30)]
+        self.held = [mcq(self.subj, 100 + i) for i in range(30)]
+        Question.objects.filter(pk__in=[q.pk for q in self.held]).update(reserved=True)
+        self.stu = User.objects.create_user("stu3", "s3@x.com", "pw12345!", is_staff=True)   # unlimited exams
+        self.client.force_login(self.stu)
+
+    def start(self, count=10):
+        self.client.post(reverse("exam_build"), {"subjects": [self.subj.id], "count": count})
+        return Exam.objects.latest("id")
+
+    def test_sixty_percent_model_questions_forty_percent_bank(self):
+        flags = list(self.start(10).items.values_list("question__reserved", flat=True))
+        self.assertEqual((flags.count(True), flags.count(False)), (6, 4))
+
+    def test_model_questions_never_repeat_for_the_same_student(self):
+        a = set(self.start(20).items.filter(question__reserved=True).values_list("question_id", flat=True))
+        b = set(self.start(20).items.filter(question__reserved=True).values_list("question_id", flat=True))
+        self.assertEqual((len(a), len(b)), (12, 12))
+        self.assertFalse(a & b)
+
+    def test_when_unseen_model_questions_run_out_the_bank_fills_the_test(self):
+        self.start(25); self.start(25)                            # 15 + 15 = all 30 model questions seen
+        exam = self.start(10)
+        self.assertEqual(exam.items.count(), 10)
+        self.assertFalse(exam.items.filter(question__reserved=True).exists())
+
+    def test_a_subject_with_no_model_questions_is_all_bank(self):
+        Question.objects.filter(reserved=True).delete()
+        self.assertEqual(self.start(10).items.filter(question__reserved=False).count(), 10)
+
+
 class PremiumPlan(TestCase):
     def setUp(self):
         from . import plans
@@ -472,15 +502,27 @@ class PremiumPlan(TestCase):
     def start(self, count=50):
         return self.client.post(reverse("exam_build"), {"subjects": [self.subj.id], "count": count})
 
-    def test_free_students_get_three_exams_a_month_and_no_held_back_questions(self):
+    def test_free_students_get_one_exam_a_week(self):
         self.start()
-        qids = list(Exam.objects.get().items.values_list("question__reserved", flat=True))
-        self.assertEqual(qids, [False] * 4)                       # model-test question excluded
-        self.start(); self.start()
-        self.assertEqual(Exam.objects.count(), 3)
-        r = self.start()                                          # fourth is refused
+        self.assertEqual(Exam.objects.get().items.count(), 5)     # 4 bank questions + the unseen model-test one
+        r = self.start()                                          # second in the same week is refused
         self.assertRedirects(r, reverse("exam_premium"), fetch_redirect_response=False)
-        self.assertEqual(Exam.objects.count(), 3)
+        self.assertEqual(Exam.objects.count(), 1)
+        Exam.objects.update(created=timezone.now() - timezone.timedelta(days=8))
+        self.start()                                              # a week later it is open again
+        self.assertEqual(Exam.objects.count(), 2)
+
+    def test_free_students_are_also_capped_at_three_a_month(self):
+        now = timezone.now()
+        first = now.replace(day=1, hour=1, minute=0)
+        for d in (1, 2, 3):                                       # three exams this month, all over a week ago
+            e = Exam.objects.create(user=self.stu, title="t", duration_minutes=5)
+            Exam.objects.filter(pk=e.pk).update(created=first)
+        if (now - first).days < 8:
+            self.skipTest("month too young to have a week-old exam")
+        self.assertEqual((self.plans.week_left(self.stu), self.plans.month_left(self.stu)), (1, 0))
+        self.assertEqual(self.plans.exams_left(self.stu), 0)
+        self.assertRedirects(self.start(), reverse("exam_premium"), fetch_redirect_response=False)
 
     def test_payment_then_approval_makes_a_student_premium_for_a_year(self):
         from .models import Subscription
@@ -498,7 +540,6 @@ class PremiumPlan(TestCase):
         for _ in range(4):
             self.start()
         self.assertEqual(Exam.objects.count(), 4)                 # no monthly limit
-        self.assertIn(True, Exam.objects.latest("id").items.values_list("question__reserved", flat=True))
 
     def test_only_admins_approve_payments_in_the_panel(self):
         from .models import Subscription
