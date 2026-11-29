@@ -800,3 +800,8 @@ html[lang=en] .rules li::before{content:counter(r)}
 .dlg{border:1px solid var(--line);border-radius:16px;padding:1.4rem;max-width:min(92vw,26rem);background:var(--card);color:var(--ink);box-shadow:0 24px 60px rgba(15,23,42,.35)}
 .dlg::backdrop{background:rgba(8,15,20,.55)}.dlg h3{margin:0 0 .5rem}.dlg-btns{display:flex;justify-content:flex-end;gap:.6rem;margin-top:1.2rem}
 .dlg[open]{animation:dlgin .2s var(--ease)}@keyframes dlgin{from{transform:translateY(10px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+
+/* landing advert for the free weekly model test: the same amber-red-blue gradient as the Premium plan card */
+.cta.promo,[data-bs-theme="dark"] .cta.promo{background:linear-gradient(135deg,#f59e0b,#ef4444 52%,#2563eb);color:#fff;box-shadow:0 10px 30px rgba(239,68,68,.25)}
+.cta.promo h2{font-size:1.3rem;text-shadow:0 1px 2px rgba(0,0,0,.18)}.cta.promo p{opacity:.95}
+.cta.promo .btn.hl{background:#fff;color:#b91c1c;border-color:#fff;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.2)}

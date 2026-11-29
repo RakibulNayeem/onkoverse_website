@@ -9,3 +9,5 @@ venv/
 source/
 .vercel
 .DS_Store
+
+.venv-linux/
