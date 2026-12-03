@@ -32,7 +32,13 @@ class ExamFlow(TestCase):
         r = self.client.get(reverse("exam_practice"))  # no selection -> start at the subject list
         self.assertRedirects(r, reverse("exam_build") + "?mode=quick", fetch_redirect_response=False)
         self.assertEqual(self.client.get(reverse("exam_subject", args=[self.subj.id])).status_code, 200)
-        r = self.client.get(reverse("exam_practice") + f"?subject={self.subj.id}")
+        self.assertEqual(self.client.get(reverse("exam_bank")).status_code, 200)   # the bank is open to browse
+        url = reverse("exam_practice") + f"?subject={self.subj.id}"
+        r = self.client.get(url)                       # but practising needs an account, then comes back
+        self.assertIn(reverse("account_login"), r["Location"])
+        self.assertIn("next=", r["Location"])
+        self.client.force_login(self.user)
+        r = self.client.get(url)
         self.assertContains(r, "Q0")
         self.assertNotContains(r, "Q99")  # drafts never shown
 
@@ -60,11 +66,11 @@ class ExamFlow(TestCase):
         r = mcq(self.subj, 500, source=held)
         r.reserved = True
         r.save()
+        self.client.force_login(self.user)
         page = self.client.get(reverse("exam_practice") + f"?subject={self.subj.id}")
         self.assertNotContains(page, "Q500")                       # not in practice
         self.assertNotContains(self.client.get(reverse("exam_bank")), "Model Test 1")
         self.assertNotContains(self.client.get(reverse("exam_subject", args=[self.subj.id])), "Model Test 1")
-        self.client.force_login(self.user)
         self.client.post(reverse("exam_build"), {"subjects": [self.subj.id], "count": 50})
         self.assertIn(r.pk, Exam.objects.get().items.values_list("question_id", flat=True))  # every student
 
@@ -97,6 +103,7 @@ class MixedSelection(TestCase):
 
     def test_practice_scope(self):
         url = reverse("exam_practice")
+        self.client.force_login(User.objects.create_user("m", "m@x.com", "pw12345!"))
         r = self.client.get(url, {"subject": [self.a.id, self.b.id], "chapter": [self.a1.id]})
         texts = {q.text for q in r.context["page"]}
         self.assertEqual(texts, {"Q1", "Q3", "Q4"})  # A limited to a1, B whole
@@ -313,6 +320,7 @@ class ImportCQ(TestCase):
             self.assertEqual([p["marks"] for p in q.parts], [1, 2, 3, 4])
             self.assertEqual(q.problems(), [])
         subj = Question.objects.filter(qtype="cq").first().subject_id
+        self.client.force_login(User.objects.create_user("c", "c@x.com", "pw12345!"))
         page = self.client.get(reverse("exam_practice") + f"?subject={subj}&type=cq")
         self.assertEqual(page.status_code, 200)
         self.assertEqual(page.context["page"].paginator.count, n)           # CQs now list inside practice
@@ -326,6 +334,7 @@ class ShortQuestions(TestCase):
         call_command("import_sq", str(data / "sq02.txt"), stdout=__import__("io").StringIO())      # re-run: no duplicates
         self.assertEqual(Question.objects.filter(qtype="sq", reserved=False).count(), 10)
         self.assertEqual(Question.objects.filter(qtype="sq", reserved=True).count(), 15)
+        self.client.force_login(User.objects.create_user("q", "q@x.com", "pw12345!"))
         page = self.client.get(reverse("exam_practice") + f"?subject={Question.objects.filter(qtype='sq').first().subject_id}&type=sq")
         self.assertContains(page, "উপসেট বলতে কী বুঝ?")                  # a bank SQ shows with its solution
         self.assertNotContains(page, "ক্রমিক সমানুপাতী বলতে কী বুঝ?")     # a model-test SQ never does
