@@ -1,0 +1,15 @@
+# Source: Onnesha_SSC27_Biology_Ch01-05_QuestionBank.txt, অংশ ১ (book chapter 4 model test, SQ).
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book prints no answers.
+@track ssc এসএসসি academic
+@subject জীববিজ্ঞান
+@chapter 4 জীবনীশক্তি
+@bank জীববিজ্ঞান অধ্যায়ভিত্তিক মডেল টেস্ট — অধ্যায় ৪
+@reserved 1
+1 ||  || ATP কীভাবে তৈরি হয়? || 
+2 ||  || সালোকসংশ্লেষণে পানি আবশ্যক কেন? ব্যাখ্যা কর। || 
+3 ||  || ATP তৈরিতে ক্লোরোফিল কীভাবে ভূমিকা রাখে? || 
+4 ||  || পৃথিবীর প্রথম অক্সিজেন কীভাবে তৈরি হয়েছিল? || 
+5 ||  || C₄ উদ্ভিদে সালোকসংশ্লেষণের হার বেশি হয় কেন? ব্যাখ্যা কর। || 
+6 ||  || অবাত শ্বসনে কম শক্তি উৎপন্ন হয় কেন? ব্যাখ্যা কর। || 
+7 ||  || সকালবেলা সালোকসংশ্লেষণ বেশি হয় কেন? || 

@@ -1,0 +1,15 @@
+# Source: Onnesha_SSC27_Biology_Ch01-05_QuestionBank.txt, অংশ ১ (book chapter 1 model test, SQ).
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book prints no answers.
+@track ssc এসএসসি academic
+@subject জীববিজ্ঞান
+@chapter 1 জীবন পাঠ
+@bank জীববিজ্ঞান অধ্যায়ভিত্তিক মডেল টেস্ট — অধ্যায় ১
+@reserved 1
+1 ||  || বাস্তুবিদ্যাকে জীববিজ্ঞানের ভৌত শাখা বলা হয় কেন? || 
+2 ||  || জীবাশ্মবিজ্ঞান কী? || 
+3 ||  || শ্রেণিবিন্যাসের উদ্দেশ্যগুলো কী কী? || 
+4 ||  || "Five Kingdom" বলতে কী বুঝায়? || 
+5 ||  || অ্যানিমেলিয়া রাজ্যের জীবদের দুইটি বৈশিষ্ট্য লেখ। || 
+6 ||  || গণ ও প্রজাতির মধ্যে দুটি পার্থক্য লেখ। || 
+7 ||  || দ্বিপদ নামকরণ কেন চালু করা হয়েছিল? || 

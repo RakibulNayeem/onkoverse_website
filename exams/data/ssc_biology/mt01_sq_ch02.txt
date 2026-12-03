@@ -1,0 +1,9 @@
+# Source: Onnesha_SSC27_Biology_Ch01-05_QuestionBank.txt, অংশ ২ (Onnesha SSC model test, chapters 1-5 mixed, SQ, answers included).
+# Held back for exams (@reserved 1).
+# Each short question is filed under the chapter it tests.
+@track ssc এসএসসি academic
+@subject জীববিজ্ঞান
+@chapter 2 জীবকোষ ও টিস্যু
+@bank অন্বেষা মডেল টেস্ট ২০২৭ — জীববিজ্ঞান ০১
+@reserved 1
+3 ||  || কোলেনকাইমা ও স্ক্লেরেনকাইমা টিস্যুর মধ্যে দুটি পার্থক্য লেখ। || (১) কোলেনকাইমা জীবিত কোষে গঠিত; পরিণত স্ক্লেরেনকাইমা কোষ মৃত। (২) কোলেনকাইমার কোষপ্রাচীর কেবল কোণগুলোতে সেলুলোজ ও পেকটিন জমে পুরু হয়; স্ক্লেরেনকাইমার কোষপ্রাচীর লিগনিন জমে সমভাবে পুরু হয়। (৩) কোলেনকাইমা দৃঢ়তা দেয় ও ক্লোরোপ্লাস্ট থাকলে খাদ্য তৈরি করে; স্ক্লেরেনকাইমা প্রধানত যান্ত্রিক শক্তি দেয়।

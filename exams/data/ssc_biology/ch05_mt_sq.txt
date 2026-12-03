@@ -1,0 +1,15 @@
+# Source: Onnesha_SSC27_Biology_Ch01-05_QuestionBank.txt, অংশ ১ (book chapter 5 model test, SQ).
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book prints no answers.
+@track ssc এসএসসি academic
+@subject জীববিজ্ঞান
+@chapter 5 খাদ্য, পুষ্টি এবং পরিপাক
+@bank জীববিজ্ঞান অধ্যায়ভিত্তিক মডেল টেস্ট — অধ্যায় ৫
+@reserved 1
+1 ||  || উদ্ভিদের জন্য প্রধান খনিজ পুষ্টি উপাদানগুলো কী কী? || 
+2 ||  || উদ্ভিদ কীভাবে সালফার শোষণ করে? || 
+3 ||  || ফসলের পাতা হলুদ হয়ে গেলে কী পদক্ষেপ নিতে হবে? || 
+4 ||  || উদ্ভিদে লৌহের অভাবজনিত লক্ষণগুলো লেখ। || 
+5 ||  || অপরিহার্য অ্যামাইনো এসিড বলতে কী বুঝায়? || 
+6 ||  || শর্করা জাতীয় খাদ্য কেন গুরুত্বপূর্ণ? || 
+7 ||  || খাদ্য সংরক্ষণ বলতে কী বুঝায়? || 

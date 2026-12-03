@@ -1,0 +1,15 @@
+# Source: Onnesha_SSC27_Biology_Ch01-05_QuestionBank.txt, অংশ ১ (book chapter 2 model test, SQ).
+# Held back for exams (@reserved 1): never in the question bank, only drawn into model tests.
+# The book prints no answers.
+@track ssc এসএসসি academic
+@subject জীববিজ্ঞান
+@chapter 2 জীবকোষ ও টিস্যু
+@bank জীববিজ্ঞান অধ্যায়ভিত্তিক মডেল টেস্ট — অধ্যায় ২
+@reserved 1
+1 ||  || কাজের ভিত্তিতে প্রকৃত কোষের প্রকারভেদ লেখ। || 
+2 ||  || আদিকোষ ও প্রকৃতকোষের মধ্যে পার্থক্য লেখ। || 
+3 ||  || লাইসোজোমকে জীবাণু ভক্ষক বলা হয় কেন? || 
+4 ||  || রাইবোজোমকে প্রোটিন তৈরির ফ্যাক্টরি বলা হয় কেন? || 
+5 ||  || মানবদেহের জন্য আবরণী টিস্যু গুরুত্বপূর্ণ কেন? || 
+6 ||  || কার্ডিয়াক পেশির কাজ অনৈচ্ছিক পেশির মতো হয় কেন? || 
+7 ||  || নিউরন বিভাজিত হয় না কেন? ব্যাখ্যা কর। || 
