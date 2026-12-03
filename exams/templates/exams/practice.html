@@ -13,6 +13,7 @@
     <button type="button" class="pl-arr" data-d="1" aria-label="→"><i class="bi bi-chevron-right"></i></button></div>{% endif %}
   {% if kind == 'mcq' %}<div class="tally"><span class="chip2">{{ page.paginator.count|bn }}{% t "টি প্রশ্ন" %}</span><span class="chip2 ok"><i class="bi bi-check-lg"></i><b id="t-ok">{% t "০" %}</b></span><span class="chip2 no"><i class="bi bi-x-lg"></i><b id="t-no">{% t "০" %}</b></span>
     <span class="pbar"><i id="t-bar"></i></span><span class="chip2"><b id="t-pct">{% t "০" %}%</b></span><span class="chip2">🔥 <b id="t-streak">{% t "০" %}</b></span><span class="chip2">⭐ <b id="t-pts">{% t "০" %}</b></span></div>{% else %}<div class="tally"><span class="chip2">{{ page.paginator.count|bn }}{% t "টি প্রশ্ন" %}</span></div>{% endif %}
+  {% if locked %}<div class="paper lockbar"><i class="bi bi-lock-fill"></i><p>{% t "ফ্রি প্ল্যানে প্রতিটি বিষয়ের" %} {{ free_n|bn }}{% t "টি প্রশ্ন অনুশীলন করা যায়।" %} {% t "বাকি" %} {{ locked|bn }}{% t "টি প্রশ্ন প্রিমিয়ামে খোলা।" %}</p><a class="btn pri sm" href="{% url 'exam_premium' %}">{% t "প্রিমিয়াম নাও" %}</a></div>{% endif %}
   {% for q in page %}
   <div class="paper qcard{% if q.qtype == 'mcq' %} pq{% endif %}" data-correct="{{ q.correct }}">
     <div class="qmeta"><span class="tag hl">{{ q.subject.name }}</span>{% if q.chapter %}<span class="tag">{{ q.chapter.name }}</span>{% endif %}{% if q.refs %}<span class="tag">{{ q.refs }}</span>{% elif q.source %}<span class="tag">{{ q.source.name }}</span>{% endif %}</div>

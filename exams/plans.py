@@ -8,6 +8,7 @@ PRICE = 199                 # taka, for one year
 DAYS = 365
 FREE_EXAMS_PER_WEEK = 1
 FREE_EXAMS_PER_MONTH = 3
+FREE_QUESTIONS = 100        # per subject and question type (MCQ / CQ / SQ) on the Free plan
 
 
 def active_subscription(user):
@@ -53,3 +54,28 @@ def approve(sub):
 
 def pay_number():
     return getattr(settings, "PAYMENT_NUMBER", "")
+
+
+def free_question_ids(subject_ids):
+    """The questions a Free student may practise: for each subject and question type, the first
+    FREE_QUESTIONS taken in turn from every chapter, so the free set covers the whole syllabus.
+    The set is fixed (lowest ids first in each chapter), so it does not change between pages."""
+    from .models import Question
+    rows = Question.objects.filter(subject_id__in=subject_ids, status=Question.APPROVED, reserved=False
+                                   ).order_by("id").values_list("id", "subject_id", "qtype", "chapter_id")
+    groups = {}
+    for pk, subject, qtype, chapter in rows:
+        groups.setdefault((subject, qtype), {}).setdefault(chapter, []).append(pk)
+    free = set()
+    for chapters in groups.values():
+        queues = [list(reversed(ids)) for _, ids in sorted(chapters.items(), key=lambda c: min(c[1]))]
+        picked = 0
+        while picked < FREE_QUESTIONS and queues:
+            for q in list(queues):
+                free.add(q.pop())
+                picked += 1
+                if not q:
+                    queues.remove(q)
+                if picked == FREE_QUESTIONS:
+                    break
+    return free

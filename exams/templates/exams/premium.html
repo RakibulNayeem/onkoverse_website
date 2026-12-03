@@ -7,11 +7,11 @@
   {% elif pending %}<div class="note" style="margin-bottom:1.2rem">{% t "তোমার পেমেন্ট যাচাই চলছে। অনুমোদন হলেই প্রিমিয়াম চালু হবে।" %}</div>{% endif %}
   <div class="grid c2 plans" style="align-items:stretch">
     <div class="paper plan"><h3>{% t "ফ্রি" %}</h3><p class="price">৳০ <small>/ {% t "সবসময়" %}</small></p><p class="muted">{% t "শুরু করার জন্য যা দরকার" %}</p>
-      <ul class="plist ticks"><li>{% t "প্রশ্নব্যাংক ও অনুশীলন" %}</li><li>{% t "সৃজনশীল প্রশ্ন" %}</li><li>{% t "প্রতি সপ্তাহে" %} {{ free_exams|bn }} {% t "টি টাইমড পরীক্ষা" %} ({% t "মাসে সর্বোচ্চ" %} {{ free_exams_month|bn }})</li><li>{% t "মেধাতালিকা ও বন্ধু" %}</li></ul>
+      <ul class="plist ticks"><li>{% t "প্রশ্নব্যাংক দেখা" %}</li><li>{% t "প্রতিটি বিষয়ের" %} {{ free_questions|bn }}{% t "টি প্রশ্ন অনুশীলন" %}</li><li>{% t "সৃজনশীল প্রশ্ন" %}</li><li>{% t "প্রতি সপ্তাহে" %} {{ free_exams|bn }} {% t "টি টাইমড পরীক্ষা" %} ({% t "মাসে সর্বোচ্চ" %} {{ free_exams_month|bn }})</li><li>{% t "মেধাতালিকা ও বন্ধু" %}</li></ul>
       {% if active %}<span class="btn cur dim" aria-disabled="true">{% t "প্রিমিয়ামে অন্তর্ভুক্ত" %}</span>{% else %}<span class="btn cur" aria-current="true"><i class="bi bi-check-circle-fill"></i> {% t "বর্তমান প্ল্যান" %}</span>{% endif %}</div>
     <div class="paper plan prem"><span class="ribbon">{% t "সবচেয়ে জনপ্রিয়" %}</span><h3>{% t "প্রিমিয়াম" %}</h3>
       <p class="price">৳{{ price|bn }} <small>/ {% t "১ বছর" %}</small></p><p class="muted"><b>{% t "সেরা মূল্য" %}</b> · {% t "মাত্র" %} ৳{{ per_month|bn }}{% t "/মাস" %}</p>
-      <ul class="plist ticks"><li>{% t "ফ্রি-র সবকিছু" %}</li><li>{% t "আনলিমিটেড টাইমড পরীক্ষা" %}</li><li>{% t "যেকোনো সময় বাতিলের ঝামেলা নেই — এককালীন পেমেন্ট" %}</li></ul>
+      <ul class="plist ticks"><li>{% t "ফ্রি-র সবকিছু" %}</li><li>{% t "সব প্রশ্ন অনুশীলন" %}</li><li>{% t "আনলিমিটেড টাইমড পরীক্ষা" %}</li><li>{% t "যেকোনো সময় বাতিলের ঝামেলা নেই — এককালীন পেমেন্ট" %}</li></ul>
       {% if not active %}<a class="btn pri plan-cta" href="#pay"><i class="bi bi-gem"></i> {% t "প্রিমিয়াম নিন" %}</a>{% else %}<span class="btn cur" aria-current="true"><i class="bi bi-check-circle-fill"></i> {% t "বর্তমান প্ল্যান" %}</span>{% endif %}</div>
   </div>
   {% if not active %}
