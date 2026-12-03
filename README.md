@@ -1,4 +1,4 @@
-# Onnesha Exam — অন্বেষা
+# OnkoVerse Exam — অংকভার্স
 
 MCQ / CQ practice, timed model tests and previous-year question banks for
 SSC, HSC, university admission and jobs (Bangladesh curriculum). Django +

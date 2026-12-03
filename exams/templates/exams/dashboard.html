@@ -8,7 +8,7 @@
       <div><h1>{% firstof user.get_full_name user.username %}</h1><p>{% if batch %}{{ batch }}{% else %}<a href="{% url 'exam_profile' %}">{% t "প্রোফাইলে ব্যাচ যোগ করো" %}</a>{% endif %}</p></div></div>
     <div class="pb-stats">
       <div><i class="bi bi-star-fill" style="color:#f5b83d"></i><b>{{ points|bn }}</b><span>{% t "পয়েন্ট" %}</span></div>
-      <div><i class="bi bi-trophy-fill" style="color:#12606c"></i><b>{% if rank %}#{{ rank|bn }}{% else %}—{% endif %}</b><span>{% t "র‍্যাংক" %}</span></div>
+      <div><i class="bi bi-trophy-fill" style="color:var(--gold)"></i><b>{% if rank %}#{{ rank|bn }}{% else %}—{% endif %}</b><span>{% t "র‍্যাংক" %}</span></div>
       <div><i class="bi bi-journal-check" style="color:#2563eb"></i><b>{{ n_exams|bn }}</b><span>{% t "পরীক্ষা" %}</span></div>
       <div><i class="bi bi-fire" style="color:#ea580c"></i><b>{{ act.streak|bn }}</b><span>{% t "স্ট্রিক" %}</span></div>
       <a class="btn pri" href="{% url 'exam_friends' %}"><i class="bi bi-person-plus"></i> {% t "বন্ধু" %}</a></div>

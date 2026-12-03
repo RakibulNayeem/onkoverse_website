@@ -9,7 +9,7 @@
     {% if is_friend %}
     <div class="pb-stats">
       <div><i class="bi bi-star-fill" style="color:#f5b83d"></i><b>{{ p.points|bn }}</b><span>{% t "পয়েন্ট" %}</span></div>
-      <div><i class="bi bi-trophy-fill" style="color:#12606c"></i><b>{% if p.rank %}#{{ p.rank|bn }}{% else %}—{% endif %}</b><span>{% t "র‍্যাংক" %}</span></div>
+      <div><i class="bi bi-trophy-fill" style="color:var(--gold)"></i><b>{% if p.rank %}#{{ p.rank|bn }}{% else %}—{% endif %}</b><span>{% t "র‍্যাংক" %}</span></div>
       <div><i class="bi bi-journal-check" style="color:#2563eb"></i><b>{{ p.exams|bn }}</b><span>{% t "পরীক্ষা" %}</span></div>
       <div><i class="bi bi-fire" style="color:#ea580c"></i><b>{{ p.streak|bn }}</b><span>{% t "স্ট্রিক" %}</span></div>
       <div><i class="bi bi-bullseye" style="color:#16a34a"></i><b>{{ p.accuracy|bn }}%</b><span>{% t "সঠিকতা" %}</span></div></div>
