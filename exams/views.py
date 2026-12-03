@@ -86,6 +86,8 @@ def home(request):
 def quick_question(request):
     """One random approved MCQ as JSON, for the 'next question' button on the home card."""
     qs = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False)
+    if not plans.is_premium(request.user):     # the home card only draws from the free questions
+        qs = qs.filter(pk__in=plans.free_question_ids(Subject.objects.values("pk")))
     if request.GET.get("exclude", "").isdigit():
         qs = qs.exclude(pk=request.GET["exclude"])
     q = qs.select_related("subject").order_by("?").first()
@@ -193,6 +195,11 @@ def practice(request):
         scope = scope.filter(chapter_id__in=chapter_ids)
     if source_id.isdigit():
         scope = scope.filter(source_id=source_id)
+    locked = 0
+    if not plans.is_premium(request.user):     # Free: a fixed 100 per subject and type; the rest need Premium
+        full = scope.filter(qtype=kind).count()
+        scope = scope.filter(pk__in=plans.free_question_ids(scope.values("subject_id").distinct()))
+        locked = full - scope.filter(qtype=kind).count()
     qs = scope.filter(qtype=kind).select_related("subject", "chapter", "source")
     page = Paginator(qs.order_by("id"), 10).get_page(request.GET.get("page"))
     params = request.GET.copy()
@@ -223,7 +230,7 @@ def practice(request):
         chips += [x.name for x in Source.objects.filter(pk=source_id)]
     return render(request, "exams/practice.html", {
         "page": page, "chips": chips, "qs": params.urlencode(), "kind": kind, "part": part, "type_tabs": type_tabs,
-        "chapter_tabs": chapter_tabs})
+        "chapter_tabs": chapter_tabs, "locked": locked, "free_n": plans.FREE_QUESTIONS})
 
 
 def _start_exam(request, title, items):
@@ -585,7 +592,7 @@ def premium(request):
             return redirect("exam_premium")
     mine = list(user.subscriptions.all()[:5]) if user.is_authenticated else []
     return render(request, "exams/premium.html", {
-        "form": form, "price": plans.PRICE, "per_month": round(plans.PRICE / 12), "free_exams": plans.FREE_EXAMS_PER_WEEK, "free_exams_month": plans.FREE_EXAMS_PER_MONTH,
+        "form": form, "price": plans.PRICE, "per_month": round(plans.PRICE / 12), "free_exams": plans.FREE_EXAMS_PER_WEEK, "free_questions": plans.FREE_QUESTIONS, "free_exams_month": plans.FREE_EXAMS_PER_MONTH,
         "active": plans.active_subscription(user), "pending": any(s.status == "pending" for s in mine),
         "mine": mine, "number": plans.pay_number()})
 

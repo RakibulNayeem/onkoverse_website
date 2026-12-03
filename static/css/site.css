@@ -417,6 +417,7 @@ h1,h2,h3,h4{letter-spacing:-.01em}
 /* practice tally */
 .tally{position:sticky;top:0;z-index:15;display:flex;gap:.5rem;align-items:center;padding:.5rem 0;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);margin-bottom:.6rem}
 @media(max-width:899px){.tally{top:54px}}
+.lockbar{display:flex;align-items:center;gap:.7rem;margin-bottom:.8rem;border-color:var(--gold);background:color-mix(in srgb,var(--gold) 9%,var(--card))}.lockbar>i{color:var(--gold);font-size:1.2rem}.lockbar p{flex:1}
 .tally .chip2{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:.1rem .8rem;font-weight:700;font-size:.9rem}
 .tally .ok{color:var(--ok)}.tally .no{color:var(--red)}
 .tally .pbar{flex:1;height:6px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px}

@@ -91,6 +91,39 @@ class ExamFlow(TestCase):
         self.assertTrue(q.problems())
 
 
+class FreeQuestionLimit(TestCase):
+    """Free students practise a fixed 100 questions per subject and type, spread over the chapters;
+    Premium (and staff) see them all."""
+    def setUp(self):
+        t = Track.objects.create(name="T", slug="t")
+        self.subj = Subject.objects.create(track=t, name="S")
+        chs = [Chapter.objects.create(subject=self.subj, name=f"c{i}") for i in range(3)]
+        for i in range(150):
+            mcq(self.subj, i, chs[i % 3] if i < 120 else chs[0])
+        self.user = User.objects.create_user("f", "f@x.com", "pw12345!")
+        self.url = reverse("exam_practice") + f"?subject={self.subj.id}"
+
+    def test_free_sees_100_from_every_chapter_and_the_rest_is_locked(self):
+        from . import plans
+        self.client.force_login(self.user)
+        r = self.client.get(self.url)
+        self.assertEqual(r.context["page"].paginator.count, 100)
+        self.assertEqual(r.context["locked"], 50)
+        self.assertContains(r, 'class="paper lockbar"')
+        free = plans.free_question_ids([self.subj.id])
+        per = {c: Question.objects.filter(pk__in=free, chapter__name=c).count() for c in ("c0", "c1", "c2")}
+        self.assertTrue(all(n >= 33 for n in per.values()), per)       # every chapter gets its share
+        self.assertEqual(free, plans.free_question_ids([self.subj.id]))  # the same set on every page
+
+    def test_staff_see_every_question(self):
+        self.user.is_staff = True
+        self.user.save()
+        self.client.force_login(self.user)
+        r = self.client.get(self.url)
+        self.assertEqual(r.context["page"].paginator.count, 150)
+        self.assertEqual(r.context["locked"], 0)
+
+
 class MixedSelection(TestCase):
     """A subject with ticked chapters is limited to them; one without is taken whole."""
     def setUp(self):
@@ -360,6 +393,36 @@ class ChemistryData(TestCase):
         for q in chem.filter(qtype="mcq"):
             self.assertIn(q.correct, "abcd")
             self.assertTrue(all([q.option_a, q.option_b, q.option_c, q.option_d]))
+
+
+class BiologyData(TestCase):
+    def test_biology_model_tests_import_held_back_and_still_make_an_exam(self):
+        from django.core.management import call_command
+        data = Path(__file__).parent / "data" / "ssc_biology"
+        out = __import__("io").StringIO()
+        files = lambda pat: [str(p) for p in sorted(data.glob(pat))]
+        for _ in range(2):                                                     # re-run: no duplicates
+            call_command("import_bank", *files("*_mcq*.txt"), stdout=out, stderr=out)
+            call_command("import_sq", *files("*_sq*.txt"), stdout=out)
+            call_command("import_cq", *files("*_cq.txt"), stdout=out)
+        bio = Question.objects.filter(subject__name="জীববিজ্ঞান", subject__track__slug="ssc")
+        self.assertEqual(bio.filter(qtype="mcq").count(), 125 + 50)           # 5 chapter tests of 25 + the mixed test
+        self.assertEqual(bio.filter(qtype="sq").count(), 35 + 8)
+        self.assertEqual(bio.filter(qtype="cq").count(), 34 + 3)              # ch4 CQ 4 is incomplete in the source
+        self.assertFalse(bio.filter(reserved=False).exists())                 # model tests: never in the bank or practice
+        self.assertEqual(bio.filter(qtype="mcq").values("chapter").distinct().count(), 5)
+        for q in bio.filter(qtype="cq"):
+            self.assertEqual([p["marks"] for p in q.parts], [1, 2, 3, 4])
+        for q in bio.filter(qtype="mcq"):
+            self.assertIn(q.correct, "abcd")
+            self.assertTrue(all([q.option_a, q.option_b, q.option_c, q.option_d]))
+        subj = bio.first().subject
+        self.client.force_login(User.objects.create_user("b", "b@x.com", "pw12345!"))
+        page = self.client.get(reverse("exam_practice") + f"?subject={subj.id}")
+        self.assertEqual(page.context["page"].paginator.count, 0)
+        r = self.client.post(reverse("exam_build"), {"subjects": [subj.id], "count": 25})
+        self.assertEqual(Exam.objects.get().items.count(), 25)                # held-back questions fill the test
+        self.assertRedirects(r, reverse("exam_take", args=[Exam.objects.get().pk]), fetch_redirect_response=False)
 
 
 class BankTabs(TestCase):
