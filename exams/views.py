@@ -184,7 +184,9 @@ def practice(request):
     part = int(request.GET["part"]) if request.GET.get("part", "") in ("0", "1") and kind == Question.CQ else None
     if not (subject_ids or chapter_ids or source_id):
         return redirect(reverse("exam_build") + "?mode=quick" + (f"&type={kind}" if kind != Question.MCQ else ""))
-    scope = Question.objects.filter(status=Question.APPROVED, reserved=False)
+    if not request.user.is_authenticated:      # the bank is open to browse; practising needs an account
+        return redirect_to_login(request.get_full_path(), "account_login")
+    scope =Question.objects.filter(status=Question.APPROVED, reserved=False)
     if subject_ids:
         scope = scope.filter(_scope(subject_ids, chapter_ids))
     elif chapter_ids:
