@@ -24,6 +24,14 @@ CSRF_TRUSTED_ORIGINS = [
     o for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o
 ]
 
+# The one public address: website at /, exam app at /exam/, one login for both.
+SITE_URL = os.environ.get("SITE_URL", "https://onkoverse.vercel.app").rstrip("/")
+if SITE_URL not in CSRF_TRUSTED_ORIGINS:
+    CSRF_TRUSTED_ORIGINS.append(SITE_URL)
+# Old exam addresses; requests there are sent to the same page on SITE_URL (see web/middleware.py).
+LEGACY_HOSTS = {h.strip().lower() for h in os.environ.get(
+    "LEGACY_HOSTS", "onkoverseexam.vercel.app,onneshaexam.vercel.app").split(",") if h.strip()}
+
 INSTALLED_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -35,6 +43,7 @@ INSTALLED_APPS = [
     # exams must precede allauth so its template overrides win
     "exams",
     "panel",
+    "web",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
@@ -43,6 +52,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "web.middleware.LegacyHostRedirectMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
