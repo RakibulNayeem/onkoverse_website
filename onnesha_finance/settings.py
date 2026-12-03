@@ -154,8 +154,8 @@ PAYMENT_NUMBER = os.environ.get("PAYMENT_NUMBER", "01774517825")   # bKash / Nag
 # A provider button appears only when its keys are set in the environment.
 SOCIALACCOUNT_PROVIDERS = {}
 for _name in ("google", "facebook"):
-    _id = os.environ.get(f"{_name.upper()}_CLIENT_ID")
-    _secret = os.environ.get(f"{_name.upper()}_CLIENT_SECRET")
+    _id = os.environ.get(f"{_name.upper()}_CLIENT_ID", "").strip()       # a pasted key can carry a stray newline
+    _secret = os.environ.get(f"{_name.upper()}_CLIENT_SECRET", "").strip()
     if _id and _secret:
         SOCIALACCOUNT_PROVIDERS[_name] = {"APP": {"client_id": _id, "secret": _secret}}
 
