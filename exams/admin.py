@@ -6,8 +6,8 @@ from django.contrib.auth.models import Group
 from . import roles
 from .models import Chapter, Profile, Question, Source, Subject, Track
 
-admin.site.site_header = "অন্বেষা — প্রশ্ন প্যানেল"
-admin.site.site_title = "অন্বেষা প্যানেল"
+admin.site.site_header = "অংকভার্স — প্রশ্ন প্যানেল"
+admin.site.site_title = "অংকভার্স প্যানেল"
 admin.site.index_title = "প্রশ্নব্যাংক ও ব্যবহারকারী পরিচালনা"
 
 
