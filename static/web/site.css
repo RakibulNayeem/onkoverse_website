@@ -144,3 +144,7 @@ h2{font-size:clamp(1.5rem,3vw,2.1rem);color:var(--navy)}
 .me-menu form{margin:0;border-top:1px solid var(--line);margin-top:.3rem;padding-top:.3rem}
 .me-menu button{color:#b91c1c}
 @media(max-width:520px){.me-name{display:none}}
+.vids{display:grid;gap:1.1rem;margin-bottom:1.5rem}
+@media(min-width:760px){.vids{grid-template-columns:repeat(2,1fr)}}
+.vid{display:grid;gap:.6rem}.vid .map{aspect-ratio:16/9}
+.social{display:flex;gap:.9rem;font-size:1.4rem}.social a{color:var(--navy)}.social a:hover{color:var(--gold)}

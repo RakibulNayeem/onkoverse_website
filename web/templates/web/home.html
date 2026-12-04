@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>OnkoVerse | অংকভার্স — একাডেমিক এন্ড এডমিশন কেয়ার</title>
-<meta name="description" content="অংকভার্স (OnkoVerse) — SSC, HSC ও বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি। শেরপুর, বগুড়া। অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OnkoVerse Exam-এ।">
+<meta name="description" content="অংকভার্স (OnkoVerse) — SSC, HSC ও বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি। জলেশ্বরীতলা, বগুড়া। অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OnkoVerse Exam-এ।">
 <meta name="theme-color" content="#253859">
 <link rel="icon" type="image/png" href="{% static 'img/onkoverse/favicon-64.png' %}">
 <link rel="apple-touch-icon" href="{% static 'img/onkoverse/mark-512.png' %}">
@@ -26,6 +26,7 @@
     <nav class="links" aria-label="Main">
       <a href="#home" data-tab="home" class="on">Home</a>
       <a href="#courses" data-tab="courses">Courses</a>
+      <a href="#videos" data-tab="videos">Videos</a>
       <a href="#about" data-tab="about">About</a>
       <a href="#contact" data-tab="contact">Contact</a>
       <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam-tab"><i class="bi bi-pencil-square"></i> Exam</a>
@@ -55,7 +56,7 @@
     <div class="wrap hero-grid">
       <div>
         {% if user.is_authenticated %}<span class="eyebrow"><i class="bi bi-hand-thumbs-up-fill"></i> স্বাগতম, {% firstof user.first_name user.username %}!</span>
-        {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> শেরপুর, বগুড়া</span>{% endif %}
+        {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> জলেশ্বরীতলা, বগুড়া</span>{% endif %}
         <h1>অংকভার্স — <span class="gold">একাডেমিক</span> এন্ড <span class="gold">এডমিশন</span> কেয়ার</h1>
         <p class="lead">SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OnkoVerse Exam-এ।</p>
         <div class="cta-row">
@@ -85,12 +86,6 @@
       <div class="sec-h"><span class="kicker">Courses</span><h2>আমাদের প্রোগ্রাম</h2><p class="muted">তোমার ক্লাস আর লক্ষ্য অনুযায়ী প্রোগ্রাম বেছে নাও।</p></div>
       <div class="cards">
         <article class="card">
-          <div class="ic navy"><i class="bi bi-journal-bookmark"></i></div>
-          <h3>SSC একাডেমিক</h3>
-          <p>নবম–দশম শ্রেণির বিজ্ঞান ও গণিত — অধ্যায় ধরে ক্লাস, সৃজনশীল ও MCQ অনুশীলন এবং নিয়মিত পরীক্ষা।</p>
-          <ul><li>অধ্যায়ভিত্তিক ক্লাস</li><li>CQ ও MCQ প্র্যাকটিস</li><li>বোর্ড প্রশ্ন বিশ্লেষণ</li></ul>
-        </article>
-        <article class="card">
           <div class="ic slate"><i class="bi bi-mortarboard"></i></div>
           <h3>HSC একাডেমিক</h3>
           <p>একাদশ–দ্বাদশ শ্রেণির পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞান — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।</p>
@@ -107,6 +102,24 @@
   </section>
 
   <!-- Exam platform band -->
+  <!-- Videos -->
+  <section id="videos" class="sec alt">
+    <div class="wrap">
+      <div class="sec-h">
+        <span class="kicker">Videos</span>
+        <h2>YouTube প্লেলিস্ট</h2>
+        <p class="muted">আমাদের YouTube চ্যানেলের ক্লাস ও রিভিশন ভিডিও।</p>
+      </div>
+      <div class="vids">
+      <div class="vid"><div class="map"><iframe title="HSC Math One Shot" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDNXy0vQC4X0H2y7tLp4uTk"></iframe></div><b>HSC Math One Shot</b></div>
+      <div class="vid"><div class="map"><iframe title="SSC One Shot | Higher Math" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDvLIwyBH4y7hqcfGo0FSe8"></iframe></div><b>SSC One Shot | Higher Math</b></div>
+      <div class="vid"><div class="map"><iframe title="HSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDywdeZtLzxCizBu_ArzeKU"></iframe></div><b>HSC Math Shorts</b></div>
+      <div class="vid"><div class="map"><iframe title="SSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXCLVL3FJ4aL5TqHNpnED2Zd"></iframe></div><b>SSC Math Shorts</b></div>
+      </div>
+      <p><a class="btn" href="https://www.youtube.com/@onkoverse" target="_blank" rel="noopener"><i class="bi bi-youtube"></i> আরও ভিডিও দেখো</a></p>
+    </div>
+  </section>
+
   <section class="band">
     <div class="wrap band-grid">
       <div>
@@ -149,17 +162,17 @@
         <h2>ভর্তি ও যোগাযোগ</h2>
         <p class="muted">ভর্তি, ব্যাচের সময় বা যেকোনো তথ্যের জন্য ফোন করো অথবা সরাসরি চলে এসো।</p>
         <ul class="contact">
-          <li><i class="bi bi-geo-alt"></i><span><b>ঠিকানা</b>Chowdhurypara, Town Colony Charmatha, Sherpur, Bogura</span></li>
+          <li><i class="bi bi-geo-alt"></i><span><b>ঠিকানা</b>Jalesharitola, Bogura</span></li>
           <li><i class="bi bi-telephone"></i><span><b>ফোন</b><a href="tel:+8801774517825">01774-517825</a> · <a href="tel:+8801721037637">01721-037637</a></span></li>
         </ul>
         <div class="cta-row">
           <a class="btn pri" href="tel:+8801774517825"><i class="bi bi-telephone"></i> এখনই কল করো</a>
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Town+Colony+Charmatha+Sherpur+Bogura" target="_blank" rel="noopener"><i class="bi bi-map"></i> ম্যাপে দেখো</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Jalesharitola+Bogura" target="_blank" rel="noopener"><i class="bi bi-map"></i> ম্যাপে দেখো</a>
         </div>
       </div>
       <div class="map">
         <iframe title="OnkoVerse location map" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-          src="https://maps.google.com/maps?q=Town%20Colony%20Charmatha%2C%20Sherpur%2C%20Bogura&z=15&output=embed"></iframe>
+          src="https://maps.google.com/maps?q=Jalesharitola%2C%20Bogura&z=15&output=embed"></iframe>
       </div>
     </div>
   </section>
@@ -169,6 +182,11 @@
   <div class="wrap foot-grid">
     <div><img src="{% static 'img/onkoverse/mark-128.png' %}" alt="" width="36" height="36"><span><b>অংকভার্স | OnkoVerse</b><small>একাডেমিক এন্ড এডমিশন কেয়ার</small></span></div>
     <nav><a href="#courses">Courses</a><a href="#about">About</a><a href="#contact">Contact</a><a href="{{ exam_url }}" target="_blank" rel="noopener">Exam</a></nav>
+    <div class="social">
+      <a href="https://www.facebook.com/onkoverse" target="_blank" rel="noopener" aria-label="Facebook page"><i class="bi bi-facebook"></i></a>
+      <a href="https://www.facebook.com/groups/onkoverse/" target="_blank" rel="noopener" aria-label="Facebook group"><i class="bi bi-people-fill"></i></a>
+      <a href="https://www.youtube.com/@onkoverse" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+    </div>
     <small class="muted">© {% now "Y" %} OnkoVerse</small>
   </div>
 </footer>
@@ -191,7 +209,7 @@
       tabs.forEach(function (t) { t.classList.toggle('on', t.dataset.tab === e.target.id); });
     });
   }, { rootMargin: '-45% 0px -50% 0px' });
-  ['home', 'courses', 'about', 'contact'].forEach(function (id) { io.observe(document.getElementById(id)); });
+  ['home', 'courses', 'videos', 'about', 'contact'].forEach(function (id) { io.observe(document.getElementById(id)); });
 </script>
 </body>
 </html>
