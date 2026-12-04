@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="{% asset 'web/site.css' %}">
 </head>
 <body>
-{% url 'web_home' as u_home %}{% url 'web_exam' as u_exam %}
+{% url 'web_home' as u_home %}
 
 <!-- Top bar (desktop) -->
 <header class="nav">
@@ -28,7 +28,7 @@
       <a href="#courses" data-tab="courses">Courses</a>
       <a href="#about" data-tab="about">About</a>
       <a href="#contact" data-tab="contact">Contact</a>
-      <a href="{{ u_exam }}" target="_blank" rel="noopener" class="exam-tab"><i class="bi bi-pencil-square"></i> Exam</a>
+      <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam-tab"><i class="bi bi-pencil-square"></i> Exam</a>
     </nav>
     <div class="acct">
       {% if user.is_authenticated %}
@@ -59,7 +59,7 @@
         <h1>অংকভার্স — <span class="gold">একাডেমিক</span> এন্ড <span class="gold">এডমিশন</span> কেয়ার</h1>
         <p class="lead">SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OnkoVerse Exam-এ।</p>
         <div class="cta-row">
-          <a class="btn pri lg" href="{{ u_exam }}" target="_blank" rel="noopener"><i class="bi bi-stopwatch"></i> Exam দাও</a>
+          <a class="btn pri lg" href="{{ exam_url }}" target="_blank" rel="noopener"><i class="bi bi-stopwatch"></i> Exam দাও</a>
           {% if user.is_authenticated %}<a class="btn lg" href="{% url 'exam_dashboard' %}">আমার অগ্রগতি <i class="bi bi-arrow-right"></i></a>
           {% else %}<a class="btn lg" href="#contact">ভর্তি তথ্য <i class="bi bi-arrow-right"></i></a>{% endif %}
         </div>
@@ -113,7 +113,7 @@
         <span class="kicker light">OnkoVerse Exam</span>
         <h2>ক্লাসের পরেও প্রস্তুতি থামবে না</h2>
         <p>আমাদের অনলাইন পরীক্ষা প্ল্যাটফর্মে যেকোনো সময়, যেকোনো জায়গা থেকে প্র্যাকটিস করো।</p>
-        <a class="btn hl lg" href="{{ u_exam }}" target="_blank" rel="noopener">Exam-এ যাও <i class="bi bi-arrow-right"></i></a>
+        <a class="btn hl lg" href="{{ exam_url }}" target="_blank" rel="noopener">Exam-এ যাও <i class="bi bi-arrow-right"></i></a>
       </div>
       <ul class="feats">
         <li><i class="bi bi-pencil-square"></i><b>প্র্যাকটিস</b><span>অধ্যায় ধরে MCQ ও সৃজনশীল, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা</span></li>
@@ -168,7 +168,7 @@
 <footer class="foot">
   <div class="wrap foot-grid">
     <div><img src="{% static 'img/onkoverse/mark-128.png' %}" alt="" width="36" height="36"><span><b>অংকভার্স | OnkoVerse</b><small>একাডেমিক এন্ড এডমিশন কেয়ার</small></span></div>
-    <nav><a href="#courses">Courses</a><a href="#about">About</a><a href="#contact">Contact</a><a href="{{ u_exam }}" target="_blank" rel="noopener">Exam</a></nav>
+    <nav><a href="#courses">Courses</a><a href="#about">About</a><a href="#contact">Contact</a><a href="{{ exam_url }}" target="_blank" rel="noopener">Exam</a></nav>
     <small class="muted">© {% now "Y" %} OnkoVerse</small>
   </div>
 </footer>
@@ -177,7 +177,7 @@
 <nav class="tabbar" aria-label="Tabs">
   <a href="#home" data-tab="home" class="on"><i class="bi bi-house"></i><span>Home</span></a>
   <a href="#courses" data-tab="courses"><i class="bi bi-book"></i><span>Courses</span></a>
-  <a href="{{ u_exam }}" target="_blank" rel="noopener" class="exam"><i class="bi bi-pencil-square"></i><span>Exam</span></a>
+  <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam"><i class="bi bi-pencil-square"></i><span>Exam</span></a>
   <a href="#about" data-tab="about"><i class="bi bi-info-circle"></i><span>About</span></a>
   <a href="#contact" data-tab="contact"><i class="bi bi-telephone"></i><span>Contact</span></a>
 </nav>
