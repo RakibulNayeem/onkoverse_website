@@ -80,6 +80,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "exams.context.hud",
                 "exams.context.lang",
+                "web.context.layout",
             ],
         },
     },
