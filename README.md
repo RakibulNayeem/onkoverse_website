@@ -1,9 +1,9 @@
 # OnkoVerse — অংকভার্স
 
-One Django project, one address (`SITE_URL`, default https://onkoverse.vercel.app):
-`/` is the OnkoVerse website (`web` app), `/exam/` is OnkoVerse Exam (`exams` app), and
-`/accounts/` is the login both share. Old exam addresses in `LEGACY_HOSTS`
-(onkoverseexam.vercel.app, onneshaexam.vercel.app) redirect to the same page under `/exam/`.
+One Django project served on two addresses: https://onkoverse.vercel.app opens the OnkoVerse
+website (`web` app) whose **Exam** tab opens `EXAM_URL` (default https://onkoverseexam.vercel.app)
+in a new tab, where the exam app (`exams`, under `/exam/`) runs. Retired exam addresses in
+`LEGACY_HOSTS` redirect to the same page on `EXAM_URL`.
 
 MCQ / CQ practice, timed model tests and previous-year question banks for
 SSC, HSC, university admission and jobs (Bangladesh curriculum). Django +
@@ -25,6 +25,6 @@ status in *Questions* and use the **Approve** action — only approved
 questions reach students.
 
 ## Environment
-`SECRET_KEY`, `DEBUG`, `SITE_URL`, `LEGACY_HOSTS`, `ALLOWED_HOSTS`, `DATABASE_URL`, `CSRF_TRUSTED_ORIGINS`,
+`SECRET_KEY`, `DEBUG`, `EXAM_URL`, `LEGACY_HOSTS`, `ALLOWED_HOSTS`, `DATABASE_URL`, `CSRF_TRUSTED_ORIGINS`,
 and optionally `GOOGLE_CLIENT_ID/SECRET`, `FACEBOOK_CLIENT_ID/SECRET`
 (redirect URL `https://<domain>/accounts/<google|facebook>/login/callback/`).
