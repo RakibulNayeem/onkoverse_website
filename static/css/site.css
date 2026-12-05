@@ -536,6 +536,7 @@ a.paper:hover,.icard:hover{border-color:var(--brand)}
 .backl:hover{color:var(--brand)}
 .srow{width:100%;text-align:left;font:inherit;cursor:pointer}
 .srow.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.soonc{cursor:default}.icard.soonc:hover{transform:none;box-shadow:none;border-color:var(--line)}
 .srow .got{font-size:.78rem;font-weight:700;background:var(--c);color:#fff;border-radius:99px;padding:.05rem .6rem;white-space:nowrap;flex:none}
 .chpanel[hidden]{display:none}
 .crows{display:grid;gap:.5rem;margin-top:.5rem}

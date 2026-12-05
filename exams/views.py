@@ -236,6 +236,7 @@ def practice(request):
         chapter_tabs.insert(0, {"name": tr("সব অধ্যায়"), "n": sum(per.values()), "qs": base.urlencode(), "on": not chapter_ids})
     chips = [s.name for s in Subject.objects.filter(pk__in=subject_ids)]
     chips += [c.name for c in Chapter.objects.filter(pk__in=chapter_ids)]
+    chips += dict.fromkeys(t.name for t in Track.objects.filter(subjects__pk__in=subject_ids))
     if source_id.isdigit():
         chips += [x.name for x in Source.objects.filter(pk=source_id)]
     return render(request, "exams/practice.html", {
@@ -384,9 +385,10 @@ def build(request):
                 "t": ",".join(str(getattr(o, f"t_{t}")) for t in TYPES),
                 "n": sum(getattr(o, f"t_{t}") for t in TYPES)}
 
-    subjects = [{"id": s.pk, "name": s.name, "track": s.track.name, "kind": s.track.kind, **row(s)}
-                for s in Subject.objects.filter(questions__status=Question.APPROVED).exclude(
-                    track__slug__in=_hidden_tracks(request)).distinct().select_related("track").annotate(**counts("questions"))]
+    subjects = [{"id": s.pk, "name": s.name, "track": s.track.name, "kind": s.track.kind, "chs": s.chs, **row(s)}
+                for s in Subject.objects.exclude(
+                    track__slug__in=_hidden_tracks(request)).select_related("track").annotate(
+                    chs=Count("chapters", distinct=True), **counts("questions")).order_by("track__order", "track__name", "name")]
     chapters = [{"id": c.pk, "name": c.name, "subject": c.subject_id, **row(c)}
                 for c in Chapter.objects.filter(subject__in=[s["id"] for s in subjects])
                 .annotate(**counts("questions"))]

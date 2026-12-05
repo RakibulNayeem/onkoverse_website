@@ -12,15 +12,20 @@
   <!-- step 1: subjects -->
   <section data-step="1">
     <h3 class="h-step">{% t "বিষয় সিলেক্ট করো" %}</h3>
-    <div class="picks">
-      {% for s in subjects %}
-      <button type="button" class="srow icard {{ s.id|tile }}" data-id="{{ s.id }}" data-name="{{ s.name }}" data-kind="{{ s.kind }}" data-n="{{ s.n }}">
-        <span class="t"><b>{{ s.name }}</b><small>{{ s.track }}</small></span>
+    {% regroup subjects by track as groups %}
+    {% if groups|length > 1 %}<nav class="tabs-u" id="trk" style="margin-bottom:1rem"><a href="#" class="on" data-t="">{% t "সব" %}</a>{% for g in groups %}<a href="#" data-t="{{ g.grouper }}">{{ g.grouper }}</a>{% endfor %}</nav>{% endif %}
+    {% for g in groups %}
+    <div class="grp" data-t="{{ g.grouper }}"><div class="grp-h"><h3>{{ g.grouper }}</h3><span>{{ g.list|length|bn }}{% t "টি বিষয়" %}</span></div>
+      <div class="picks">{% for s in g.list %}
+      {% if s.n %}<button type="button" class="srow icard {{ s.id|tile }}" data-id="{{ s.id }}" data-name="{{ s.name }}" data-kind="{{ s.kind }}" data-n="{{ s.n }}">
+        <span class="t"><b>{{ s.name }}</b><small><span class="tag hl">{{ s.track }}</span> {{ s.chs|bn }}{% t "টি অধ্যায়" %}</small></span>
         <span class="got" hidden></span>
         <span class="n"><strong>{{ s.n|bn }}</strong><span>{% t "প্রশ্ন" %}</span></span>
-      </button>
-      {% empty %}<p class="muted">{% t "এখনো কোনো বিষয়ে প্রকাশিত প্রশ্ন নেই।" %}</p>{% endfor %}
-    </div>
+      </button>{% else %}<div class="icard {{ s.id|tile }} soonc">
+        <span class="t"><b>{{ s.name }}</b><small><span class="tag hl">{{ s.track }}</span> {{ s.chs|bn }}{% t "টি অধ্যায়" %}</small></span>
+        <span class="n soon"><strong>{% t "শীঘ্রই" %}</strong></span>
+      </div>{% endif %}{% endfor %}</div></div>
+    {% empty %}<p class="muted">{% t "এখনো কোনো বিষয়ে প্রকাশিত প্রশ্ন নেই।" %}</p>{% endfor %}
   </section>
 
   <!-- step 2: chapters of the opened subject -->
@@ -71,7 +76,7 @@
 var BN='{% t "০১২৩৪৫৬৭৮৯" %}', bn=function(n){return String(n).replace(/\d/g,function(d){return BN[d]})}, $=function(id){return document.getElementById(id)};
 var form=$('hub'), mode='{{ mode }}', step=1, cur=null;
 var rows=[...document.querySelectorAll('.srow')], panels=[...document.querySelectorAll('.chpanel')];
-var pre=[{% for i in picked %}{{ i }},{% endfor %}];
+var pre=[{% for i in picked_subjects %}{{ i }},{% endfor %}];
 function panel(id){return panels.find(p=>p.dataset.s==id)}
 function sel(id){ var p=panel(id), all=p.querySelector('.all'), chs=[...p.querySelectorAll('.ch')], on=chs.filter(c=>c.checked);
   return {all:all.checked||(chs.length&&on.length===chs.length), chs:on, total:chs.length}; }
@@ -95,6 +100,8 @@ function refresh(){ var m=summary();
   $('tk-cnt').textContent=bn(shown); $('tk-time').textContent=bn(mins)+'{% t " মিনিট" %}'; $('tk-neg').textContent=m.kinds.includes('admission')?'{% t "প্রতি ভুলে ০.২৫" %}':'{% t "নেই" %}'; }
 function open(id){ cur=id; var r=rows.find(r=>r.dataset.id==id); $('subj-name').textContent=r.dataset.name; panels.forEach(p=>p.hidden=p.dataset.s!=id); show(2); }
 rows.forEach(r=>r.onclick=()=>open(r.dataset.id));
+document.querySelectorAll('#trk a').forEach(function(a){ a.onclick=function(e){ e.preventDefault(); document.querySelectorAll('#trk a').forEach(x=>x.classList.toggle('on',x===a));
+  document.querySelectorAll('.grp[data-t]').forEach(function(g){ g.hidden=!!a.dataset.t&&g.dataset.t!==a.dataset.t; }); }; });
 form.addEventListener('change',function(e){ var t=e.target, p=t.closest('.chpanel');
   if(p&&t.classList.contains('all')) p.querySelectorAll('.ch').forEach(c=>c.checked=t.checked);
   else if(p&&t.classList.contains('ch')){ var chs=[...p.querySelectorAll('.ch')]; p.querySelector('.all').checked=chs.every(c=>c.checked); }

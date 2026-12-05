@@ -5,7 +5,7 @@
 Safe to run again: a question is matched by subject + chapter + text, so re-runs update instead of duplicating.
 Each question goes into a bank named after the first board/year it carries (e.g. "ঢাকা বোর্ড ২০২৩").
 Questions without a valid printed answer are skipped, never guessed.
-Optional headers: "@bank NAME" puts every question in that bank; "@reserved 1" holds them back for self-test exams;
+A ninth field, if present, is the explanation (shown after answering). Optional headers: "@bank NAME" puts every question in that bank; "@reserved 1" holds them back for self-test exams;
 "@chapter" may be omitted (model tests span several chapters).
 """
 import re
@@ -82,9 +82,10 @@ class Command(BaseCommand):
             kept = 0
             for n, line in rows:
                 f = line.split(SEP)
-                if len(f) != 8:
-                    raise CommandError(f"{path}:{n}: expected 8 fields separated by '{SEP}', got {len(f)}")
+                if len(f) not in (8, 9):
+                    raise CommandError(f"{path}:{n}: expected 8 fields (9 with an explanation) separated by '{SEP}', got {len(f)}")
                 no, refs, ans, text, *opts_ = [x.strip() for x in f]
+                expl = opts_.pop().replace(" ¶ ", "\n") if len(opts_) == 5 else ""
                 if ans not in ANS or not all(opts_) or not text:
                     skipped += 1
                     self.stderr.write(f"skip {path}:{n} (Q{no}) - no valid answer/options")
@@ -99,7 +100,7 @@ class Command(BaseCommand):
                     Question.objects.update_or_create(
                         subject=subject, chapter=chapter, text=text, qtype=Question.MCQ,
                         option_a=opts_[0], option_b=opts_[1], option_c=opts_[2], option_d=opts_[3],
-                        defaults=dict(source=source, refs=refs, correct=ans, status=Question.APPROVED, reserved=reserved))
+                        defaults=dict(source=source, refs=refs, correct=ans, explanation=expl, status=Question.APPROVED, reserved=reserved))
                 kept += 1
             total += kept
             self.stdout.write(f"{path}: {kept} questions -> {subject.name} / {cname}")
