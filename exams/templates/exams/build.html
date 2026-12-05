@@ -14,10 +14,10 @@
     <h3 class="h-step">{% t "বিষয় সিলেক্ট করো" %}</h3>
     <div class="picks">
       {% for s in subjects %}
-      <button type="button" class="srow" data-id="{{ s.id }}" data-name="{{ s.name }}" data-kind="{{ s.kind }}" data-n="{{ s.n }}">
-        <span class="mono">{{ s.name|slice:":1" }}</span>
-        <span class="pt"><b>{{ s.name }}</b><small>{{ s.track }}</small></span>
-        <span class="got" hidden></span><span class="pn">{{ s.n|bn }}{% t "টি প্রশ্ন" %}</span><i class="bi bi-chevron-right"></i>
+      <button type="button" class="srow icard {{ s.id|tile }}" data-id="{{ s.id }}" data-name="{{ s.name }}" data-kind="{{ s.kind }}" data-n="{{ s.n }}">
+        <span class="t"><b>{{ s.name }}</b><small>{{ s.track }}</small></span>
+        <span class="got" hidden></span>
+        <span class="n"><strong>{{ s.n|bn }}</strong><span>{% t "প্রশ্ন" %}</span></span>
       </button>
       {% empty %}<p class="muted">{% t "এখনো কোনো বিষয়ে প্রকাশিত প্রশ্ন নেই।" %}</p>{% endfor %}
     </div>
