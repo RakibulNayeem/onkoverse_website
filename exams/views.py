@@ -23,6 +23,13 @@ from .models import Chapter, Exam, ExamQuestion, Friendship, PaymentProof, Profi
 MCQ_OK = Q(questions__status=Question.APPROVED, questions__qtype=Question.MCQ, questions__reserved=False)
 
 
+def _hidden_tracks(request):
+    """Track slugs this student does not need, from the class on their profile (an HSC student is not
+    shown SSC content and the other way round). Nothing is hidden for visitors or an unset class."""
+    prof = getattr(request.user, "profile", None) if request.user.is_authenticated else None
+    return prof.bank_tracks_excluded if prof else []
+
+
 def _scope(subject_ids, chapter_ids):
     """Question filter for a mixed selection: a subject with ticked chapters is limited to
     those chapters; a subject with none ticked means the whole subject."""
@@ -62,19 +69,20 @@ def _top_students(limit, days=30):
 
 
 def home(request):
+    hidden = _hidden_tracks(request)
     mcq = Count("questions", filter=MCQ_OK)
     by_track = {}
-    for subj in Subject.objects.annotate(mcq=mcq):
+    for subj in Subject.objects.exclude(track__slug__in=hidden).annotate(mcq=mcq):
         by_track.setdefault(subj.track_id, []).append(subj)
-    tracks = [(t, by_track.get(t.id, [])) for t in Track.objects.all()]
+    tracks = [(t, by_track.get(t.id, [])) for t in Track.objects.exclude(slug__in=hidden)]
+    shown = Question.objects.filter(status=Question.APPROVED, reserved=False).exclude(subject__track__slug__in=hidden)
     sources = Source.objects.annotate(n=Count("questions", filter=Q(
         questions__status=Question.APPROVED))).filter(n__gt=0)
     return render(request, "exams/home.html", {
         "tracks": tracks, "sources": sources,
-        "hero_q": Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False)
-                  .select_related("subject").order_by("?").first(),
-        "n_questions": Question.objects.filter(status=Question.APPROVED, reserved=False).count(),
-        "n_subjects": Subject.objects.filter(MCQ_OK).distinct().count(),
+        "hero_q": shown.filter(qtype=Question.MCQ).select_related("subject").order_by("?").first(),
+        "n_questions": shown.count(),
+        "n_subjects": Subject.objects.exclude(track__slug__in=hidden).filter(MCQ_OK).distinct().count(),
         "n_banks": sources.count(),
         "n_tests": Exam.objects.filter(submitted_at__isnull=False).count(),
         "top": _top_students(5),
@@ -85,7 +93,8 @@ def home(request):
 
 def quick_question(request):
     """One random approved MCQ as JSON, for the 'next question' button on the home card."""
-    qs = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False)
+    qs = Question.objects.filter(status=Question.APPROVED, qtype=Question.MCQ, reserved=False).exclude(
+        subject__track__slug__in=_hidden_tracks(request))
     if not plans.is_premium(request.user):     # the home card only draws from the free questions
         qs = qs.filter(pk__in=plans.free_question_ids(Subject.objects.values("pk")))
     if request.GET.get("exclude", "").isdigit():
@@ -137,7 +146,7 @@ def bank(request):
         "board_groups": list(board_groups.items()),
         "tracks": Track.objects.all(),
         "subjects": Subject.objects.select_related("track").exclude(
-            track__slug__in=prof.bank_tracks_excluded if prof else []).annotate(
+            track__slug__in=_hidden_tracks(request)).annotate(
             n=Count("questions", filter=approved, distinct=True), chs=Count("chapters", distinct=True)),
         "uni_groups": list(letters.items()), "other_groups": others})
 
@@ -376,8 +385,8 @@ def build(request):
                 "n": sum(getattr(o, f"t_{t}") for t in TYPES)}
 
     subjects = [{"id": s.pk, "name": s.name, "track": s.track.name, "kind": s.track.kind, **row(s)}
-                for s in Subject.objects.filter(questions__status=Question.APPROVED).distinct()
-                .select_related("track").annotate(**counts("questions"))]
+                for s in Subject.objects.filter(questions__status=Question.APPROVED).exclude(
+                    track__slug__in=_hidden_tracks(request)).distinct().select_related("track").annotate(**counts("questions"))]
     chapters = [{"id": c.pk, "name": c.name, "subject": c.subject_id, **row(c)}
                 for c in Chapter.objects.filter(subject__in=[s["id"] for s in subjects])
                 .annotate(**counts("questions"))]

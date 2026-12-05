@@ -814,3 +814,36 @@ class PublicProfile(TestCase):
     def test_profiles_need_login(self):
         self.client.logout()
         self.assertEqual(self.client.get(self.url).status_code, 302)
+
+
+class ClassFilter(TestCase):
+    """A student's class on their profile hides the other level's subjects on the home page, the exam
+    builder and the quick-question card; visitors and students without a class see everything."""
+    def setUp(self):
+        self.ssc = Subject.objects.create(track=Track.objects.create(name="SSC", slug="ssc"), name="SSC Math")
+        self.hsc = Subject.objects.create(track=Track.objects.create(name="HSC", slug="hsc"), name="HSC Math")
+        mcq(self.ssc, 1)
+        mcq(self.hsc, 2)
+        self.user = User.objects.create_user("stu", "s@example.com", "pw12345678")
+        self.client.force_login(self.user)
+
+    def names(self, response):
+        return {s["name"] if isinstance(s, dict) else s.name
+                for s in (response.context["subjects"] if "subjects" in response.context else
+                          [x for _, subs in response.context["tracks"] for x in subs])}
+
+    def test_hsc_student_sees_only_hsc(self):
+        Profile.objects.filter(user=self.user).update(level="hsc")
+        self.assertEqual(self.names(self.client.get(reverse("exam_home"))), {"HSC Math"})
+        self.assertEqual(self.names(self.client.get(reverse("exam_build"))), {"HSC Math"})
+        for _ in range(5):
+            self.assertEqual(self.client.get(reverse("exam_quick")).json()["subject"], "HSC Math")
+
+    def test_ssc_student_sees_only_ssc(self):
+        Profile.objects.filter(user=self.user).update(level="ssc")
+        self.assertEqual(self.names(self.client.get(reverse("exam_home"))), {"SSC Math"})
+
+    def test_no_class_shows_everything(self):
+        self.assertEqual(self.names(self.client.get(reverse("exam_home"))), {"SSC Math", "HSC Math"})
+        self.client.logout()
+        self.assertEqual(self.names(self.client.get(reverse("exam_build"))), {"SSC Math", "HSC Math"})
