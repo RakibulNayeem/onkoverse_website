@@ -1,6 +1,15 @@
 {% load bn static %}
 <aside class="authside">
   <a class="brand" href="{% if is_web %}{% url 'web_home' %}{% else %}{% url 'exam_home' %}{% endif %}"><img src="{% static 'img/ongkoverse/mark-128.png' %}" alt=""><span>{% t "অংকভার্স" %}{% if not is_web %} <em class="bx">{% t "এক্সাম" %}</em>{% endif %}</span></a>
+  {% if is_web %}
+  <h2>{% t "অংকভার্সে স্বাগতম — উচ্চতর গণিত ও ICT শেখা হোক সহজ ও আনন্দের" %}</h2>
+  <ul>
+    <li><i class="bi bi-journal-bookmark"></i>{% t "ধারণাভিত্তিক ক্লাস ও সাপ্তাহিক পরীক্ষা" %}</li>
+    <li><i class="bi bi-people"></i>{% t "অভিজ্ঞ শিক্ষকদের সরাসরি পাশে পাওয়া" %}</li>
+    <li><i class="bi bi-mortarboard"></i>{% t "বোর্ড ও ভর্তি প্রস্তুতির কোর্স" %}</li>
+    <li><i class="bi bi-pencil-square"></i>{% t "অনলাইন পরীক্ষা ও অগ্রগতির হিসাব" %}</li>
+  </ul>
+  {% else %}
   <h2>{% t "পরীক্ষার হলের মতো করেই প্রস্তুতি নাও" %}</h2>
   <ul>
     <li><i class="bi bi-check2-circle"></i>{% t "প্রতিটি উত্তরে সঙ্গে সঙ্গে ব্যাখ্যা" %}</li>
@@ -8,5 +17,6 @@
     <li><i class="bi bi-graph-up-arrow"></i>{% t "দুর্বল অধ্যায় চিহ্নিত করে দেওয়া" %}</li>
     <li><i class="bi bi-trophy"></i>{% t "মেধাতালিকায় নিজের অবস্থান" %}</li>
   </ul>
+  {% endif %}
   <a class="authback" href="{% if is_web %}{% url 'web_home' %}{% else %}{% url 'exam_home' %}{% endif %}"><i class="bi bi-arrow-left"></i> {% t "হোমে ফিরে যাও" %}</a>
 </aside>
