@@ -1,4 +1,4 @@
-/* OnkoVerse Exam - "exam paper" design system.
+/* OngkoVerse Exam - "exam paper" design system.
    Notebook paper, ink, red-pen marking, OMR bubbles. Dark mode = blackboard. */
 :root{
   --paper:#f5f5f5; --card:#ffffff; --ink:#111111; --muted:#4b5563; --line:#d4d4d4; --rule:#e5e5e5;
