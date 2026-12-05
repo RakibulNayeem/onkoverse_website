@@ -11,3 +11,6 @@ source/
 .DS_Store
 
 .venv-linux/
+
+# Question banks are loaded into the database with import_bank/import_sq/import_cq; keep the source files local.
+exams/data/
