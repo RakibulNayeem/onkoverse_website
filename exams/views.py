@@ -136,7 +136,8 @@ def bank(request):
         "tab": tab, "tabs": tabs,
         "board_groups": list(board_groups.items()),
         "tracks": Track.objects.all(),
-        "subjects": Subject.objects.select_related("track").annotate(
+        "subjects": Subject.objects.select_related("track").exclude(
+            track__slug__in=prof.bank_tracks_excluded if prof else []).annotate(
             n=Count("questions", filter=approved, distinct=True), chs=Count("chapters", distinct=True)),
         "uni_groups": list(letters.items()), "other_groups": others})
 

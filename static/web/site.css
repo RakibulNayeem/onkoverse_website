@@ -311,3 +311,4 @@ body{font-size:1.0625rem;line-height:1.8;color:#0f172a}
 .acad .cta-row{margin-top:1.4rem}
 [data-bs-theme="dark"] .acad h2{color:#fff}
 @media(max-width:480px){.acad-row{grid-template-columns:1fr}}
+.card p b.subj{color:var(--head);font-weight:700;background:rgba(59,91,196,.14);padding:.05em .45em;border-radius:6px}
