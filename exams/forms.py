@@ -44,6 +44,21 @@ def username_taken(name, me):
     return get_user_model().objects.filter(username__iexact=name).exclude(pk=me.pk).exists()
 
 
+ACADEMIC_LEVELS_WITH_DIVISION = ("ssc", "dakhil", "hsc", "alim")
+
+
+def _academic_choices(form):
+    """Fill the level / division / batch-year dropdowns of a form that carries those profile fields."""
+    from datetime import date
+    from .i18n import tr
+    year = date.today().year
+    years = set(range(year - 1, year + 9)) | ({form.instance.batch_year} if form.instance.batch_year else set())
+    form.fields["batch_year"].choices = [("", tr("বাছাই করো"))] + [(y, y) for y in sorted(years)]
+    for k in ("gender", "level", "division"):
+        if k in form.fields:
+            form.fields[k].choices = [("", tr("বাছাই করো"))] + [(v, tr(l)) for v, l in form.fields[k].choices if v]
+
+
 class ProfileForm(forms.ModelForm):
     username = forms.CharField(label=_("ইউজারনেম"), max_length=150)
     first_name = forms.CharField(label=_("নাম"), max_length=150, required=False)
@@ -67,13 +82,7 @@ class ProfileForm(forms.ModelForm):
         self.fields["first_name"].initial, self.fields["last_name"].initial = user.first_name, user.last_name
         self.fields["username"].initial = user.username
         self.fields["username"].validators = list(user._meta.get_field("username").validators)
-        from datetime import date
-        from .i18n import tr
-        year = date.today().year
-        years = set(range(year - 1, year + 9)) | ({self.instance.batch_year} if self.instance.batch_year else set())
-        self.fields["batch_year"].choices = [("", tr("বাছাই করো"))] + [(y, y) for y in sorted(years)]
-        for k in ("gender", "level", "division"):
-            self.fields[k].choices = [("", tr("বাছাই করো"))] + [(v, tr(l)) for v, l in self.fields[k].choices if v]
+        _academic_choices(self)
 
     def clean_username(self):
         name = self.cleaned_data["username"].strip()
@@ -83,7 +92,7 @@ class ProfileForm(forms.ModelForm):
 
     def clean(self):
         d = super().clean()
-        if d.get("level") and d["level"] not in ("ssc", "dakhil", "hsc", "alim"):
+        if d.get("level") and d["level"] not in ACADEMIC_LEVELS_WITH_DIVISION:
             d["division"] = ""            # classes 6-8 have no division
         return d
 
@@ -134,3 +143,23 @@ class PaymentForm(forms.ModelForm):
             raise forms.ValidationError(_("শুধু PNG, JPG বা PDF ফাইল দেওয়া যাবে।"))
         f.detected_type = kind
         return f
+
+
+class AcademicForm(forms.ModelForm):
+    """The three details the website asks for after sign-in: class, department and batch year."""
+    batch_year = forms.TypedChoiceField(label=_("ব্যাচ (পরীক্ষার বছর)"), required=False, coerce=int, empty_value=None)
+
+    class Meta:
+        model = Profile
+        fields = ["level", "division", "batch_year"]
+        labels = {"level": _("কী নিয়ে চর্চা করতে চাও?"), "division": _("বিভাগ")}
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        _academic_choices(self)
+
+    def clean(self):
+        d = super().clean()
+        if d.get("level") and d["level"] not in ACADEMIC_LEVELS_WITH_DIVISION:
+            d["division"] = ""
+        return d

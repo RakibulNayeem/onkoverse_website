@@ -299,3 +299,15 @@ body{font-size:1.0625rem;line-height:1.8;color:#0f172a}
 .chips .o{background:#f08a24}.chips .t{background:#2f8f83}.chips .y{background:#d4a94f}
 [data-bs-theme="dark"] .hero .btn.pri{background:var(--gold);border-color:var(--gold);color:#1f1606;box-shadow:0 8px 22px rgba(212,169,79,.3)}
 [data-bs-theme="dark"] .hero .btn.pri:hover{background:#e0c27e}
+
+/* class / department / batch-year prompt shown after sign-in */
+.acad{border:0;border-radius:22px;padding:1.8rem;width:min(30rem,calc(100% - 2rem));background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(15,23,42,.35)}
+.acad::backdrop{background:rgba(10,16,27,.55)}
+.acad h2{font-size:1.4rem;color:var(--navy);margin-bottom:.3rem}
+.acad label{display:block;font-weight:600;font-size:.95rem;margin-top:1rem}
+.acad select{display:block;width:100%;margin-top:.35rem;padding:.65rem .8rem;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.acad-row{display:grid;gap:0 1rem;grid-template-columns:1fr 1fr}
+.acad-row label[hidden]{display:none}
+.acad .cta-row{margin-top:1.4rem}
+[data-bs-theme="dark"] .acad h2{color:#fff}
+@media(max-width:480px){.acad-row{grid-template-columns:1fr}}

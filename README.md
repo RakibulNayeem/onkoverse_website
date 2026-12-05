@@ -1,9 +1,9 @@
 # OngkoVerse — অংকভার্স
 
-One Django project served on two addresses: https://ongkoverse.vercel.app opens the OngkoVerse
-website (`web` app) whose **Exam** tab opens `EXAM_URL` (default https://ongkoverseexam.vercel.app)
-in a new tab, where the exam app (`exams`, under `/exam/`) runs. Retired exam addresses in
-`LEGACY_HOSTS` redirect to the same page on `EXAM_URL`.
+One Django project on one address: https://ongkoverse.vercel.app opens the OngkoVerse website
+(`web` app), and the exam app (`exams`) lives under https://ongkoverse.vercel.app/exam/ (`EXAM_URL`,
+which the website's **Exam** tab opens). Retired addresses in `LEGACY_HOSTS`, such as
+ongkoverseexam.vercel.app, redirect to the same page under `SITE_URL`/exam/.
 
 MCQ / CQ practice, timed model tests and previous-year question banks for
 SSC, HSC, university admission and jobs (Bangladesh curriculum). Django +
