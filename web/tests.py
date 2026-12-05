@@ -40,3 +40,15 @@ class WebsiteTests(TestCase):
         self.assertEqual(r["Location"], "https://ongkoverse.vercel.app/accounts/login/?next=/")
         r = self.client.get("/bank/", HTTP_HOST="onkoverseexam.vercel.app")
         self.assertEqual(r["Location"], "https://ongkoverseexam.vercel.app/exam/bank/")
+
+    def test_website_has_bangla_english_and_day_night_switches(self):
+        bn = self.client.get("/", HTTP_HOST="ongkoverse.vercel.app")
+        self.assertContains(bn, "কোর্স")
+        self.assertContains(bn, 'href="/exam/lang/en/"')
+        self.assertContains(bn, "data-theme-toggle")
+        self.assertContains(bn, "js/theme.js")
+        self.client.cookies["lang"] = "en"
+        en = self.client.get("/", HTTP_HOST="ongkoverse.vercel.app")
+        self.assertContains(en, "Admission and contact")
+        self.assertContains(en, 'href="/exam/lang/bn/"')
+        self.assertNotContains(en, "ভর্তি ও যোগাযোগ")
