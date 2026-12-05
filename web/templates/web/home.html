@@ -1,9 +1,9 @@
 {% load static bn %}<!DOCTYPE html>
-<html lang="bn">
+<html lang="{{ LANG|default:'bn' }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>OngkoVerse | অংকভার্স — একাডেমিক এন্ড এডমিশন কেয়ার</title>
+<title>{% t "OngkoVerse | অংকভার্স — একাডেমিক এন্ড এডমিশন কেয়ার" %}</title>
 <meta name="description" content="অংকভার্স (OngkoVerse) — SSC, HSC ও বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি। জলেশ্বরীতলা, বগুড়া। অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।">
 <meta name="theme-color" content="#253859">
 <link rel="icon" type="image/png" href="{% static 'img/ongkoverse/favicon-64.png' %}">
@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="{% asset 'js/theme.js' %}"></script>
 <link rel="stylesheet" href="{% asset 'web/site.css' %}">
 </head>
 <body>
@@ -22,29 +23,30 @@
 <!-- Top bar (desktop) -->
 <header class="nav">
   <div class="wrap">
-    <a class="brand" href="{{ u_home }}" aria-label="OngkoVerse home"><img src="{% static 'img/ongkoverse/logo-wide.png' %}" alt="OngkoVerse" width="167" height="27"></a>
+    <a class="brand" href="{{ u_home }}" aria-label="OngkoVerse home"><img class="lg-light" src="{% static 'img/ongkoverse/logo-wide.png' %}" alt="OngkoVerse" width="167" height="27"><img class="lg-dark" src="{% static 'img/ongkoverse/logo-wide-dark.png' %}" alt="" width="167" height="27"></a>
     <nav class="links" aria-label="Main">
-      <a href="#home" data-tab="home" class="on">Home</a>
-      <a href="#courses" data-tab="courses">Courses</a>
-      <a href="#videos" data-tab="videos">Videos</a>
-      <a href="#about" data-tab="about">About</a>
-      <a href="#contact" data-tab="contact">Contact</a>
-      <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam-tab"><i class="bi bi-pencil-square"></i> Exam</a>
+      <a href="#home" data-tab="home" class="on">{% t "হোম" %}</a>
+      <a href="#courses" data-tab="courses">{% t "কোর্স" %}</a>
+      <a href="#videos" data-tab="videos">{% t "ভিডিও" %}</a>
+      <a href="#about" data-tab="about">{% t "পরিচিতি" %}</a>
+      <a href="#contact" data-tab="contact">{% t "যোগাযোগ" %}</a>
+      <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam-tab"><i class="bi bi-pencil-square"></i> {% t "এক্সাম" %}</a>
     </nav>
     <div class="acct">
+      {% include "web/_tools.html" %}
       {% if user.is_authenticated %}
       <details class="me">
-        <summary aria-label="অ্যাকাউন্ট"><span class="avatar">{{ user.get_username|slice:":1"|upper }}</span><span class="me-name">{% firstof user.first_name user.username %}</span><i class="bi bi-chevron-down"></i></summary>
+        <summary aria-label="{% t "অ্যাকাউন্ট" %}"><span class="avatar">{{ user.get_username|slice:":1"|upper }}</span><span class="me-name">{% firstof user.first_name user.username %}</span><i class="bi bi-chevron-down"></i></summary>
         <div class="me-menu">
           <div class="me-who"><b>{% firstof user.get_full_name user.username %}</b><small>{{ user.email }}</small></div>
-          <a href="{% url 'exam_dashboard' %}"><i class="bi bi-graph-up-arrow"></i> আমার অগ্রগতি</a>
-          <a href="{% url 'exam_profile' %}"><i class="bi bi-person"></i> প্রোফাইল</a>
-          {% if user.is_staff %}<a href="{% url 'panel_home' %}"><i class="bi bi-speedometer2"></i> প্যানেল</a>{% endif %}
-          <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ u_home }}"><button type="submit"><i class="bi bi-box-arrow-right"></i> লগআউট</button></form>
+          <a href="{% url 'exam_dashboard' %}"><i class="bi bi-graph-up-arrow"></i> {% t "আমার অগ্রগতি" %}</a>
+          <a href="{% url 'exam_profile' %}"><i class="bi bi-person"></i> {% t "প্রোফাইল" %}</a>
+          {% if user.is_staff %}<a href="{% url 'panel_home' %}"><i class="bi bi-speedometer2"></i> {% t "প্যানেল" %}</a>{% endif %}
+          <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<input type="hidden" name="next" value="{{ u_home }}"><button type="submit"><i class="bi bi-box-arrow-right"></i> {% t "লগআউট" %}</button></form>
         </div>
       </details>
       {% else %}
-      <a class="btn sm" href="{% url 'account_login' %}?next={{ u_home|urlencode }}">লগইন</a>
+      <a class="btn sm" href="{% url 'account_login' %}?next={{ u_home|urlencode }}">{% t "লগইন" %}</a>
       {% endif %}
     </div>
   </div>
@@ -55,14 +57,14 @@
   <section id="home" class="hero">
     <div class="wrap hero-grid">
       <div>
-        {% if user.is_authenticated %}<span class="eyebrow"><i class="bi bi-hand-thumbs-up-fill"></i> স্বাগতম, {% firstof user.first_name user.username %}!</span>
-        {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> জলেশ্বরীতলা, বগুড়া</span>{% endif %}
-        <h1>অংকভার্স — <span class="gold">একাডেমিক</span> এন্ড <span class="gold">এডমিশন</span> কেয়ার</h1>
-        <p class="lead">SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।</p>
+        {% if user.is_authenticated %}<span class="eyebrow"><i class="bi bi-hand-thumbs-up-fill"></i> {% firstof user.first_name user.username as who %}{% t "স্বাগতম, {who}!" who=who %}</span>
+        {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> {% t "জলেশ্বরীতলা, বগুড়া" %}</span>{% endif %}
+        <h1>{% t "অংকভার্স" %} — <span class="gold">{% t "একাডেমিক" %}</span> {% t "এন্ড" %} <span class="gold">{% t "এডমিশন" %}</span> {% t "কেয়ার" %}</h1>
+        <p class="lead">{% t "SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।" %}</p>
         <div class="cta-row">
-          <a class="btn pri lg" href="{{ exam_url }}" target="_blank" rel="noopener"><i class="bi bi-stopwatch"></i> Exam দাও</a>
-          {% if user.is_authenticated %}<a class="btn lg" href="{% url 'exam_dashboard' %}">আমার অগ্রগতি <i class="bi bi-arrow-right"></i></a>
-          {% else %}<a class="btn lg" href="#contact">ভর্তি তথ্য <i class="bi bi-arrow-right"></i></a>{% endif %}
+          <a class="btn pri lg" href="{{ exam_url }}" target="_blank" rel="noopener"><i class="bi bi-stopwatch"></i> {% t "Exam দাও" %}</a>
+          {% if user.is_authenticated %}<a class="btn lg" href="{% url 'exam_dashboard' %}">{% t "আমার অগ্রগতি" %} <i class="bi bi-arrow-right"></i></a>
+          {% else %}<a class="btn lg" href="#contact">{% t "ভর্তি তথ্য" %} <i class="bi bi-arrow-right"></i></a>{% endif %}
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
@@ -70,8 +72,8 @@
         <span class="shape bar"></span>
         <span class="shape dot"></span>
         <div class="float-card">
-          <div class="fc-h"><span>মডেল টেস্ট</span><span class="clock"><i class="bi bi-clock"></i> ১৯:৪২</span></div>
-          <div class="fc-q">পানির আণবিক সংকেত কোনটি?</div>
+          <div class="fc-h"><span>{% t "মডেল টেস্ট" %}</span><span class="clock"><i class="bi bi-clock"></i> {% t "১৯:৪২" %}</span></div>
+          <div class="fc-q">{% t "পানির আণবিক সংকেত কোনটি?" %}</div>
           <div class="fc-o"><span class="bub">ক</span>CO₂</div>
           <div class="fc-o ok"><span class="bub">খ</span>H₂O</div>
           <div class="fc-o"><span class="bub">গ</span>NaCl</div>
@@ -83,19 +85,19 @@
   <!-- Courses -->
   <section id="courses" class="sec">
     <div class="wrap">
-      <div class="sec-h"><span class="kicker">Courses</span><h2>আমাদের প্রোগ্রাম</h2><p class="muted">তোমার ক্লাস আর লক্ষ্য অনুযায়ী প্রোগ্রাম বেছে নাও।</p></div>
+      <div class="sec-h"><span class="kicker">{% t "কোর্স" %}</span><h2>{% t "আমাদের প্রোগ্রাম" %}</h2><p class="muted">{% t "তোমার ক্লাস আর লক্ষ্য অনুযায়ী প্রোগ্রাম বেছে নাও।" %}</p></div>
       <div class="cards">
         <article class="card">
           <div class="ic slate"><i class="bi bi-mortarboard"></i></div>
-          <h3>HSC একাডেমিক</h3>
-          <p>একাদশ–দ্বাদশ শ্রেণির পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞান — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।</p>
-          <ul><li>ধারণাভিত্তিক পাঠ</li><li>সাপ্তাহিক পরীক্ষা</li><li>বোর্ড প্রস্তুতি</li></ul>
+          <h3>{% t "HSC একাডেমিক" %}</h3>
+          <p>{% t "একাদশ–দ্বাদশ শ্রেণির পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞান — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।" %}</p>
+          <ul><li>{% t "ধারণাভিত্তিক পাঠ" %}</li><li>{% t "সাপ্তাহিক পরীক্ষা" %}</li><li>{% t "বোর্ড প্রস্তুতি" %}</li></ul>
         </article>
         <article class="card feature">
           <div class="ic gold"><i class="bi bi-bullseye"></i></div>
-          <h3>বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি</h3>
-          <p>বিশ্ববিদ্যালয় ও ইঞ্জিনিয়ারিং ভর্তি পরীক্ষার জন্য গোছানো প্রস্তুতি — আগের বছরের প্রশ্ন ও নেগেটিভ মার্কিংসহ মডেল টেস্ট।</p>
-          <ul><li>প্রশ্নব্যাংক সমাধান</li><li>ঘড়ি ধরে মডেল টেস্ট</li><li>ভর্তি গাইডলাইন</li></ul>
+          <h3>{% t "বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি" %}</h3>
+          <p>{% t "বিশ্ববিদ্যালয় ও ইঞ্জিনিয়ারিং ভর্তি পরীক্ষার জন্য গোছানো প্রস্তুতি — আগের বছরের প্রশ্ন ও নেগেটিভ মার্কিংসহ মডেল টেস্ট।" %}</p>
+          <ul><li>{% t "প্রশ্নব্যাংক সমাধান" %}</li><li>{% t "ঘড়ি ধরে মডেল টেস্ট" %}</li><li>{% t "ভর্তি গাইডলাইন" %}</li></ul>
         </article>
       </div>
     </div>
@@ -106,9 +108,9 @@
   <section id="videos" class="sec alt">
     <div class="wrap">
       <div class="sec-h">
-        <span class="kicker">Videos</span>
-        <h2>YouTube প্লেলিস্ট</h2>
-        <p class="muted">আমাদের YouTube চ্যানেলের ক্লাস ও রিভিশন ভিডিও।</p>
+        <span class="kicker">{% t "ভিডিও" %}</span>
+        <h2>{% t "YouTube প্লেলিস্ট" %}</h2>
+        <p class="muted">{% t "আমাদের YouTube চ্যানেলের ক্লাস ও রিভিশন ভিডিও।" %}</p>
       </div>
       <div class="vids">
       <div class="vid"><div class="map"><iframe title="HSC Math One Shot" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDNXy0vQC4X0H2y7tLp4uTk"></iframe></div><b>HSC Math One Shot</b></div>
@@ -116,7 +118,7 @@
       <div class="vid"><div class="map"><iframe title="HSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDywdeZtLzxCizBu_ArzeKU"></iframe></div><b>HSC Math Shorts</b></div>
       <div class="vid"><div class="map"><iframe title="SSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXCLVL3FJ4aL5TqHNpnED2Zd"></iframe></div><b>SSC Math Shorts</b></div>
       </div>
-      <p><a class="btn" href="https://www.youtube.com/@ongkoverse" target="_blank" rel="noopener"><i class="bi bi-youtube"></i> আরও ভিডিও দেখো</a></p>
+      <p><a class="btn" href="https://www.youtube.com/@onkoverse" target="_blank" rel="noopener"><i class="bi bi-youtube"></i> {% t "আরও ভিডিও দেখো" %}</a></p>
     </div>
   </section>
 
@@ -124,15 +126,15 @@
     <div class="wrap band-grid">
       <div>
         <span class="kicker light">OngkoVerse Exam</span>
-        <h2>ক্লাসের পরেও প্রস্তুতি থামবে না</h2>
-        <p>আমাদের অনলাইন পরীক্ষা প্ল্যাটফর্মে যেকোনো সময়, যেকোনো জায়গা থেকে প্র্যাকটিস করো।</p>
-        <a class="btn hl lg" href="{{ exam_url }}" target="_blank" rel="noopener">Exam-এ যাও <i class="bi bi-arrow-right"></i></a>
+        <h2>{% t "ক্লাসের পরেও প্রস্তুতি থামবে না" %}</h2>
+        <p>{% t "আমাদের অনলাইন পরীক্ষা প্ল্যাটফর্মে যেকোনো সময়, যেকোনো জায়গা থেকে প্র্যাকটিস করো।" %}</p>
+        <a class="btn hl lg" href="{{ exam_url }}" target="_blank" rel="noopener">{% t "Exam-এ যাও" %} <i class="bi bi-arrow-right"></i></a>
       </div>
       <ul class="feats">
-        <li><i class="bi bi-pencil-square"></i><b>প্র্যাকটিস</b><span>অধ্যায় ধরে MCQ ও সৃজনশীল, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা</span></li>
-        <li><i class="bi bi-stopwatch"></i><b>মডেল টেস্ট ও OMR</b><span>ঘড়ি ধরে, আসল পরীক্ষার হলের মতো</span></li>
-        <li><i class="bi bi-archive"></i><b>প্রশ্নব্যাংক</b><span>বোর্ড ও বিশ্ববিদ্যালয়ের আগের বছরের প্রশ্ন</span></li>
-        <li><i class="bi bi-trophy"></i><b>মেধাতালিকা</b><span>অন্যদের সঙ্গে নিজের অবস্থান দেখো</span></li>
+        <li><i class="bi bi-pencil-square"></i><b>{% t "প্র্যাকটিস" %}</b><span>{% t "অধ্যায় ধরে MCQ ও সৃজনশীল, সঙ্গে সঙ্গে উত্তর ও ব্যাখ্যা" %}</span></li>
+        <li><i class="bi bi-stopwatch"></i><b>{% t "মডেল টেস্ট ও OMR" %}</b><span>{% t "ঘড়ি ধরে, আসল পরীক্ষার হলের মতো" %}</span></li>
+        <li><i class="bi bi-archive"></i><b>{% t "প্রশ্নব্যাংক" %}</b><span>{% t "বোর্ড ও বিশ্ববিদ্যালয়ের আগের বছরের প্রশ্ন" %}</span></li>
+        <li><i class="bi bi-trophy"></i><b>{% t "মেধাতালিকা" %}</b><span>{% t "অন্যদের সঙ্গে নিজের অবস্থান দেখো" %}</span></li>
       </ul>
     </div>
   </section>
@@ -141,15 +143,15 @@
   <section id="about" class="sec">
     <div class="wrap about-grid">
       <div>
-        <span class="kicker">About</span>
-        <h2>কেন অংকভার্স?</h2>
-        <p class="muted about-lead">মুখস্থ নয়, বুঝে পড়া — আর নিয়মিত যাচাই। প্রতিটি শিক্ষার্থীর অগ্রগতির দিকে আমরা আলাদা করে নজর রাখি।</p>
+        <span class="kicker">{% t "পরিচিতি" %}</span>
+        <h2>{% t "কেন অংকভার্স?" %}</h2>
+        <p class="muted about-lead">{% t "মুখস্থ নয়, বুঝে পড়া — আর নিয়মিত যাচাই। প্রতিটি শিক্ষার্থীর অগ্রগতির দিকে আমরা আলাদা করে নজর রাখি।" %}</p>
       </div>
       <div class="why">
-        <div><i class="bi bi-lightbulb"></i><h3>ধারণা আগে</h3><p>প্রতিটি অধ্যায়ের মূল ধারণা পরিষ্কার করে তারপর সমস্যা সমাধান।</p></div>
-        <div><i class="bi bi-clipboard-check"></i><h3>নিয়মিত পরীক্ষা</h3><p>ক্লাসে ও অনলাইনে পরীক্ষা দিয়ে নিজের দুর্বলতা খুঁজে বের করো।</p></div>
-        <div><i class="bi bi-bar-chart-line"></i><h3>অগ্রগতি বিশ্লেষণ</h3><p>কোন অধ্যায়ে কতটা ভালো — ফলাফল দেখে পরের পরিকল্পনা।</p></div>
-        <div><i class="bi bi-people"></i><h3>ব্যক্তিগত যত্ন</h3><p>প্রশ্ন থাকলে জিজ্ঞেস করো — শিক্ষকরা পাশে আছেন।</p></div>
+        <div><i class="bi bi-lightbulb"></i><h3>{% t "ধারণা আগে" %}</h3><p>{% t "প্রতিটি অধ্যায়ের মূল ধারণা পরিষ্কার করে তারপর সমস্যা সমাধান।" %}</p></div>
+        <div><i class="bi bi-clipboard-check"></i><h3>{% t "নিয়মিত পরীক্ষা" %}</h3><p>{% t "ক্লাসে ও অনলাইনে পরীক্ষা দিয়ে নিজের দুর্বলতা খুঁজে বের করো।" %}</p></div>
+        <div><i class="bi bi-bar-chart-line"></i><h3>{% t "অগ্রগতি বিশ্লেষণ" %}</h3><p>{% t "কোন অধ্যায়ে কতটা ভালো — ফলাফল দেখে পরের পরিকল্পনা।" %}</p></div>
+        <div><i class="bi bi-people"></i><h3>{% t "ব্যক্তিগত যত্ন" %}</h3><p>{% t "প্রশ্ন থাকলে জিজ্ঞেস করো — শিক্ষকরা পাশে আছেন।" %}</p></div>
       </div>
     </div>
   </section>
@@ -158,16 +160,16 @@
   <section id="contact" class="sec alt">
     <div class="wrap contact-grid">
       <div>
-        <span class="kicker">Contact</span>
-        <h2>ভর্তি ও যোগাযোগ</h2>
-        <p class="muted">ভর্তি, ব্যাচের সময় বা যেকোনো তথ্যের জন্য ফোন করো অথবা সরাসরি চলে এসো।</p>
+        <span class="kicker">{% t "যোগাযোগ" %}</span>
+        <h2>{% t "ভর্তি ও যোগাযোগ" %}</h2>
+        <p class="muted">{% t "ভর্তি, ব্যাচের সময় বা যেকোনো তথ্যের জন্য ফোন করো অথবা সরাসরি চলে এসো।" %}</p>
         <ul class="contact">
-          <li><i class="bi bi-geo-alt"></i><span><b>ঠিকানা</b>Jalesharitola, Bogura</span></li>
-          <li><i class="bi bi-telephone"></i><span><b>ফোন</b><a href="tel:+8801774517825">01774-517825</a> · <a href="tel:+8801721037637">01721-037637</a></span></li>
+          <li><i class="bi bi-geo-alt"></i><span><b>{% t "ঠিকানা" %}</b>Jalesharitola, Bogura</span></li>
+          <li><i class="bi bi-telephone"></i><span><b>{% t "ফোন" %}</b><a href="tel:+8801774517825">01774-517825</a> · <a href="tel:+8801721037637">01721-037637</a></span></li>
         </ul>
         <div class="cta-row">
-          <a class="btn pri" href="tel:+8801774517825"><i class="bi bi-telephone"></i> এখনই কল করো</a>
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Jalesharitola+Bogura" target="_blank" rel="noopener"><i class="bi bi-map"></i> ম্যাপে দেখো</a>
+          <a class="btn pri" href="tel:+8801774517825"><i class="bi bi-telephone"></i> {% t "এখনই কল করো" %}</a>
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Jalesharitola+Bogura" target="_blank" rel="noopener"><i class="bi bi-map"></i> {% t "ম্যাপে দেখো" %}</a>
         </div>
       </div>
       <div class="map">
@@ -180,12 +182,12 @@
 
 <footer class="foot">
   <div class="wrap foot-grid">
-    <div><img src="{% static 'img/ongkoverse/mark-128.png' %}" alt="" width="36" height="36"><span><b>অংকভার্স | OngkoVerse</b><small>একাডেমিক এন্ড এডমিশন কেয়ার</small></span></div>
-    <nav><a href="#courses">Courses</a><a href="#about">About</a><a href="#contact">Contact</a><a href="{{ exam_url }}" target="_blank" rel="noopener">Exam</a></nav>
+    <div><img class="lg-light" src="{% static 'img/ongkoverse/mark-128.png' %}" alt="" width="36" height="36"><img class="lg-dark" src="{% static 'img/ongkoverse/mark-128-dark.png' %}" alt="" width="36" height="36"><span><b>অংকভার্স | OngkoVerse</b><small>{% t "একাডেমিক এন্ড এডমিশন কেয়ার" %}</small></span></div>
+    <nav><a href="#courses">{% t "কোর্স" %}</a><a href="#about">{% t "পরিচিতি" %}</a><a href="#contact">{% t "যোগাযোগ" %}</a><a href="{{ exam_url }}" target="_blank" rel="noopener">{% t "এক্সাম" %}</a></nav>
     <div class="social">
-      <a href="https://www.facebook.com/ongkoverse" target="_blank" rel="noopener" aria-label="Facebook page"><i class="bi bi-facebook"></i></a>
-      <a href="https://www.facebook.com/groups/ongkoverse/" target="_blank" rel="noopener" aria-label="Facebook group"><i class="bi bi-people-fill"></i></a>
-      <a href="https://www.youtube.com/@ongkoverse" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
+      <a href="https://www.facebook.com/onkoverse" target="_blank" rel="noopener" aria-label="Facebook page"><i class="bi bi-facebook"></i></a>
+      <a href="https://www.facebook.com/groups/onkoverse/" target="_blank" rel="noopener" aria-label="Facebook group"><i class="bi bi-people-fill"></i></a>
+      <a href="https://www.youtube.com/@onkoverse" target="_blank" rel="noopener" aria-label="YouTube"><i class="bi bi-youtube"></i></a>
     </div>
     <small class="muted">© {% now "Y" %} OngkoVerse</small>
   </div>
@@ -193,11 +195,11 @@
 
 <!-- Bottom tab bar (mobile) -->
 <nav class="tabbar" aria-label="Tabs">
-  <a href="#home" data-tab="home" class="on"><i class="bi bi-house"></i><span>Home</span></a>
-  <a href="#courses" data-tab="courses"><i class="bi bi-book"></i><span>Courses</span></a>
-  <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam"><i class="bi bi-pencil-square"></i><span>Exam</span></a>
-  <a href="#about" data-tab="about"><i class="bi bi-info-circle"></i><span>About</span></a>
-  <a href="#contact" data-tab="contact"><i class="bi bi-telephone"></i><span>Contact</span></a>
+  <a href="#home" data-tab="home" class="on"><i class="bi bi-house"></i><span>{% t "হোম" %}</span></a>
+  <a href="#courses" data-tab="courses"><i class="bi bi-book"></i><span>{% t "কোর্স" %}</span></a>
+  <a href="{{ exam_url }}" target="_blank" rel="noopener" class="exam"><i class="bi bi-pencil-square"></i><span>{% t "এক্সাম" %}</span></a>
+  <a href="#about" data-tab="about"><i class="bi bi-info-circle"></i><span>{% t "পরিচিতি" %}</span></a>
+  <a href="#contact" data-tab="contact"><i class="bi bi-telephone"></i><span>{% t "যোগাযোগ" %}</span></a>
 </nav>
 
 <script>
