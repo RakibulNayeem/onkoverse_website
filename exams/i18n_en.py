@@ -1,6 +1,18 @@
 """English for the Bangla interface strings (see i18n.py). Key = the Bangla text used in templates/code."""
 
 EN = {
+    'f(x) = x² হলে f′(x) কত?': 'If f(x) = x², what is f′(x)?',
+    'একাদশ–দ্বাদশ শ্রেণির উচ্চতর গণিত ও আইসিটি — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।': 'Class 11–12 Higher Math and ICT — from core concepts to board exam preparation.',
+    'জলেশ্বরীতলা, বগুড়া': 'Jalesharitola, Bogura',
+    'উচ্চতর গণিত · আইসিটি': 'Higher Math · ICT',
+    'একাদশ–দ্বাদশ · ভর্তি প্রস্তুতি': 'Class 11–12 · Admission prep',
+    'অভিজ্ঞ শিক্ষক': 'Experienced teachers',
+    'নিয়মিত পরীক্ষা': 'Regular exams',
+    'অংকভার্সে স্বাগতম — উচ্চতর গণিত ও ICT শেখা হোক সহজ ও আনন্দের': 'Welcome to OngkoVerse — make Higher Math and ICT easy and fun',
+    'ধারণাভিত্তিক ক্লাস ও সাপ্তাহিক পরীক্ষা': 'Concept-based classes and weekly tests',
+    'অভিজ্ঞ শিক্ষকদের সরাসরি পাশে পাওয়া': 'Experienced teachers right beside you',
+    'বোর্ড ও ভর্তি প্রস্তুতির কোর্স': 'Board and admission preparation courses',
+    'অনলাইন পরীক্ষা ও অগ্রগতির হিসাব': 'Online exams and progress tracking',
     'ক (জ্ঞানমূলক)': 'Ka (Knowledge)',
     'খ (অনুধাবন)': 'Kha (Comprehension)',
     'অধ্যায় ভিত্তিক': 'Chapterwise',
@@ -454,7 +466,7 @@ EN = {
     'পরিচিতি': 'About',
     'ভিডিও': 'Videos',
     'যোগাযোগ': 'Contact',
-    'SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।': 'From everyday SSC and HSC studies to university admission tests — preparation, step by step, with care. Outside class, practise and sit model tests online on OngkoVerse Exam.',
+    'HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।': 'From everyday HSC studies to university admission tests — preparation, step by step, with care. Outside class, practise and sit model tests online on OngkoVerse Exam.',
     'Exam দাও': 'Take an exam',
     'ভর্তি তথ্য': 'Admission info',
     'পানির আণবিক সংকেত কোনটি?': 'Which is the molecular formula of water?',

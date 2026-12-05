@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{% t "OngkoVerse | অংকভার্স — একাডেমিক এন্ড এডমিশন কেয়ার" %}</title>
-<meta name="description" content="অংকভার্স (OngkoVerse) — SSC, HSC ও বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি। জলেশ্বরীতলা, বগুড়া। অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।">
+<meta name="description" content="অংকভার্স (OngkoVerse) — HSC উচ্চতর গণিত ও ICT এবং বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি। জলেশ্বরীতলা, বগুড়া। অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।">
 <meta name="theme-color" content="#253859">
 <link rel="icon" type="image/png" href="{% static 'img/ongkoverse/favicon-64.png' %}">
 <link rel="apple-touch-icon" href="{% static 'img/ongkoverse/mark-512.png' %}">
 <meta property="og:title" content="OngkoVerse | অংকভার্স">
-<meta property="og:description" content="একাডেমিক এন্ড এডমিশন কেয়ার — SSC, HSC ও ভর্তি প্রস্তুতি।">
+<meta property="og:description" content="একাডেমিক এন্ড এডমিশন কেয়ার — HSC ও ভর্তি প্রস্তুতি।">
 <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'img/ongkoverse/mark-512.png' %}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -55,45 +55,40 @@
 <main>
   <!-- Hero -->
   <section id="home" class="hero">
-    <div class="wrap hero-grid">
+    <div class="wrap hero-in">
       <div>
         {% if user.is_authenticated %}<span class="eyebrow"><i class="bi bi-hand-thumbs-up-fill"></i> {% firstof user.first_name user.username as who %}{% t "স্বাগতম, {who}!" who=who %}</span>
         {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> {% t "জলেশ্বরীতলা, বগুড়া" %}</span>{% endif %}
-        <h1>{% t "অংকভার্স" %} — <span class="gold">{% t "একাডেমিক" %}</span> {% t "এন্ড" %} <span class="gold">{% t "এডমিশন" %}</span> {% t "কেয়ার" %}</h1>
-        <p class="lead">{% t "SSC ও HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।" %}</p>
+        <ul class="chips">
+          <li><i class="d g"></i>{% t "উচ্চতর গণিত · আইসিটি" %}</li>
+          <li><i class="d t"></i>{% t "একাদশ–দ্বাদশ · ভর্তি প্রস্তুতি" %}</li>
+          <li><i class="d b"></i>{% t "অভিজ্ঞ শিক্ষক" %}</li>
+          <li><i class="d p"></i>{% t "নিয়মিত পরীক্ষা" %}</li>
+        </ul>
+        <h1>{% t "অংকভার্স" %}<span class="tag"><span class="gold">{% t "একাডেমিক" %}</span> {% t "এন্ড" %} <span class="gold">{% t "এডমিশন" %}</span> {% t "কেয়ার" %}</span></h1>
+        <p class="lead">{% t "HSC-র নিয়মিত পড়াশোনা থেকে বিশ্ববিদ্যালয় ভর্তি পরীক্ষা পর্যন্ত — ধাপে ধাপে যত্ন নিয়ে প্রস্তুতি। ক্লাসের বাইরে অনলাইনে প্র্যাকটিস ও মডেল টেস্ট দাও OngkoVerse Exam-এ।" %}</p>
         <div class="cta-row">
           <a class="btn pri lg" href="{{ exam_url }}" target="_blank" rel="noopener"><i class="bi bi-stopwatch"></i> {% t "Exam দাও" %}</a>
           {% if user.is_authenticated %}<a class="btn lg" href="{% url 'exam_dashboard' %}">{% t "আমার অগ্রগতি" %} <i class="bi bi-arrow-right"></i></a>
           {% else %}<a class="btn lg" href="#contact">{% t "ভর্তি তথ্য" %} <i class="bi bi-arrow-right"></i></a>{% endif %}
         </div>
       </div>
-      <div class="hero-art" aria-hidden="true">
-        <span class="shape tri"></span>
-        <span class="shape bar"></span>
-        <span class="shape dot"></span>
-        <div class="float-card">
-          <div class="fc-h"><span>{% t "মডেল টেস্ট" %}</span><span class="clock"><i class="bi bi-clock"></i> {% t "১৯:৪২" %}</span></div>
-          <div class="fc-q">{% t "পানির আণবিক সংকেত কোনটি?" %}</div>
-          <div class="fc-o"><span class="bub">ক</span>CO₂</div>
-          <div class="fc-o ok"><span class="bub">খ</span>H₂O</div>
-          <div class="fc-o"><span class="bub">গ</span>NaCl</div>
-        </div>
-      </div>
     </div>
   </section>
+
 
   <!-- Courses -->
   <section id="courses" class="sec">
     <div class="wrap">
       <div class="sec-h"><span class="kicker">{% t "কোর্স" %}</span><h2>{% t "আমাদের প্রোগ্রাম" %}</h2><p class="muted">{% t "তোমার ক্লাস আর লক্ষ্য অনুযায়ী প্রোগ্রাম বেছে নাও।" %}</p></div>
       <div class="cards">
-        <article class="card">
+        <article class="card c1">
           <div class="ic slate"><i class="bi bi-mortarboard"></i></div>
           <h3>{% t "HSC একাডেমিক" %}</h3>
-          <p>{% t "একাদশ–দ্বাদশ শ্রেণির পদার্থ, রসায়ন, গণিত ও জীববিজ্ঞান — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।" %}</p>
+          <p>{% t "একাদশ–দ্বাদশ শ্রেণির উচ্চতর গণিত ও আইসিটি — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।" %}</p>
           <ul><li>{% t "ধারণাভিত্তিক পাঠ" %}</li><li>{% t "সাপ্তাহিক পরীক্ষা" %}</li><li>{% t "বোর্ড প্রস্তুতি" %}</li></ul>
         </article>
-        <article class="card feature">
+        <article class="card feature c2">
           <div class="ic gold"><i class="bi bi-bullseye"></i></div>
           <h3>{% t "বিশ্ববিদ্যালয় ভর্তি প্রস্তুতি" %}</h3>
           <p>{% t "বিশ্ববিদ্যালয় ও ইঞ্জিনিয়ারিং ভর্তি পরীক্ষার জন্য গোছানো প্রস্তুতি — আগের বছরের প্রশ্ন ও নেগেটিভ মার্কিংসহ মডেল টেস্ট।" %}</p>
@@ -114,9 +109,9 @@
       </div>
       <div class="vids">
       <div class="vid"><div class="map"><iframe title="HSC Math One Shot" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDNXy0vQC4X0H2y7tLp4uTk"></iframe></div><b>HSC Math One Shot</b></div>
-      <div class="vid"><div class="map"><iframe title="SSC One Shot | Higher Math" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDvLIwyBH4y7hqcfGo0FSe8"></iframe></div><b>SSC One Shot | Higher Math</b></div>
       <div class="vid"><div class="map"><iframe title="HSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXDywdeZtLzxCizBu_ArzeKU"></iframe></div><b>HSC Math Shorts</b></div>
-      <div class="vid"><div class="map"><iframe title="SSC Math Shorts" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/videoseries?list=PLaomLWBh1LXCLVL3FJ4aL5TqHNpnED2Zd"></iframe></div><b>SSC Math Shorts</b></div>
+      <div class="vid"><div class="map"><iframe title="Differentiation One Shot | HSC 26/27" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/hugCHze-gOg"></iframe></div><b>Differentiation One Shot | HSC 26/27</b></div>
+      <div class="vid"><div class="map"><iframe title="অন্তরীকরণ — স্যান্ডউইচ উপপাদ্য" loading="lazy" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/l8pCQJnenck"></iframe></div><b>অন্তরীকরণ — স্যান্ডউইচ উপপাদ্য</b></div>
       </div>
       <p><a class="btn" href="https://www.youtube.com/@onkoverse" target="_blank" rel="noopener"><i class="bi bi-youtube"></i> {% t "আরও ভিডিও দেখো" %}</a></p>
     </div>
@@ -125,7 +120,7 @@
   <section class="band">
     <div class="wrap band-grid">
       <div>
-        <span class="kicker light">OngkoVerse Exam</span>
+        <span class="exam-badge"><i class="bi bi-pencil-square"></i> OngkoVerse <b>Exam</b></span>
         <h2>{% t "ক্লাসের পরেও প্রস্তুতি থামবে না" %}</h2>
         <p>{% t "আমাদের অনলাইন পরীক্ষা প্ল্যাটফর্মে যেকোনো সময়, যেকোনো জায়গা থেকে প্র্যাকটিস করো।" %}</p>
         <a class="btn hl lg" href="{{ exam_url }}" target="_blank" rel="noopener">{% t "Exam-এ যাও" %} <i class="bi bi-arrow-right"></i></a>
@@ -165,10 +160,11 @@
         <p class="muted">{% t "ভর্তি, ব্যাচের সময় বা যেকোনো তথ্যের জন্য ফোন করো অথবা সরাসরি চলে এসো।" %}</p>
         <ul class="contact">
           <li><i class="bi bi-geo-alt"></i><span><b>{% t "ঠিকানা" %}</b>Jalesharitola, Bogura</span></li>
-          <li><i class="bi bi-telephone"></i><span><b>{% t "ফোন" %}</b><a href="tel:+8801774517825">01774-517825</a> · <a href="tel:+8801721037637">01721-037637</a></span></li>
+          <li><i class="bi bi-telephone"></i><span><b>{% t "ফোন" %}</b><a href="tel:+8801571346877">01571-346877</a> · <a href="tel:+8801774517825">01774-517825</a></span></li>
         </ul>
         <div class="cta-row">
-          <a class="btn pri" href="tel:+8801774517825"><i class="bi bi-telephone"></i> {% t "এখনই কল করো" %}</a>
+          <a class="btn pri" href="tel:+8801571346877"><i class="bi bi-telephone"></i> {% t "এখনই কল করো" %}</a>
+          <a class="btn" href="https://wa.me/8801571346877" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> WhatsApp</a>
           <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Jalesharitola+Bogura" target="_blank" rel="noopener"><i class="bi bi-map"></i> {% t "ম্যাপে দেখো" %}</a>
         </div>
       </div>
