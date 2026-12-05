@@ -6,6 +6,8 @@ EN = {
     'জলেশ্বরীতলা, বগুড়া': 'Jalesharitola, Bogura',
     'উচ্চতর গণিত · আইসিটি': 'Higher Math · ICT',
     'একাদশ–দ্বাদশ · ভর্তি প্রস্তুতি': 'Class 11–12 · Admission prep',
+    'তোমার পড়াশোনার তথ্য দাও': 'Tell us about your studies',
+    'পরে করব': 'Later',
     'অভিজ্ঞ শিক্ষক': 'Experienced teachers',
     'নিয়মিত পরীক্ষা': 'Regular exams',
     'অংকভার্সে স্বাগতম — উচ্চতর গণিত ও ICT শেখা হোক সহজ ও আনন্দের': 'Welcome to OngkoVerse — make Higher Math and ICT easy and fun',
