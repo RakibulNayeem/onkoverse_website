@@ -2,7 +2,11 @@
 
 EN = {
     'f(x) = x² হলে f′(x) কত?': 'If f(x) = x², what is f′(x)?',
-    'একাদশ–দ্বাদশ শ্রেণির উচ্চতর গণিত ও আইসিটি — মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।': 'Class 11–12 Higher Math and ICT — from core concepts to board exam preparation.',
+    'একাদশ–দ্বাদশ শ্রেণির': 'Class 11–12',
+    'উচ্চতর গণিত': 'Higher Math',
+    'ও': 'and',
+    'আইসিটি': 'ICT',
+    '— মূল ধারণা থেকে বোর্ড পরীক্ষার প্রস্তুতি।': '— from core concepts to board exam preparation.',
     'জলেশ্বরীতলা, বগুড়া': 'Jalesharitola, Bogura',
     'উচ্চতর গণিত · আইসিটি': 'Higher Math · ICT',
     'একাদশ–দ্বাদশ · ভর্তি প্রস্তুতি': 'Class 11–12 · Admission prep',

@@ -208,6 +208,11 @@ class Profile(models.Model):
         """Bank tabs this student sees: university/job institutions only matter after school."""
         return ("subject", "institution") if self.level in ("", "hsc") else ("subject",)
 
+    @property
+    def bank_tracks_excluded(self):
+        """Tracks hidden from the subject bank: an SSC/Dakhil student does not see HSC, and an HSC/Alim student does not see SSC."""
+        return {"ssc": ["hsc"], "dakhil": ["hsc"], "hsc": ["ssc"], "alim": ["ssc"]}.get(self.level, [])
+
     def __str__(self):
         return f"Profile of {self.user}"
 
