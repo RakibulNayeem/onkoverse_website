@@ -57,8 +57,7 @@
   <section id="home" class="hero">
     <div class="wrap hero-in">
       <div>
-        {% if user.is_authenticated %}<span class="eyebrow"><i class="bi bi-hand-thumbs-up-fill"></i> {% firstof user.first_name user.username as who %}{% t "স্বাগতম, {who}!" who=who %}</span>
-        {% else %}<span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> {% t "জলেশ্বরীতলা, বগুড়া" %}</span>{% endif %}
+        <span class="eyebrow"><i class="bi bi-geo-alt-fill"></i> {% t "জলেশ্বরীতলা, বগুড়া" %}</span>
         <ul class="chips">
           <li><i class="d g"></i>{% t "উচ্চতর গণিত · আইসিটি" %}</li>
           <li><i class="d t"></i>{% t "একাদশ–দ্বাদশ · ভর্তি প্রস্তুতি" %}</li>
