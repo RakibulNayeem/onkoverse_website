@@ -66,6 +66,7 @@ EN = {
     'আমার তথ্য': 'My details',
     'আমার প্রশ্ন': 'My questions',
     'আমি': 'Me',
+    'মেনু': 'Menu',
     'আরেকটি টেস্ট': 'Another test',
     'আরেকটি বিষয়': 'Add another subject',
     'উত্তর দাওনি': 'Not answered',

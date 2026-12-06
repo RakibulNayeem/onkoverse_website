@@ -27,10 +27,11 @@
   {% if user.is_authenticated %}
   <div class="am-user"><span class="avatar sm">{{ user.get_username|slice:":1"|upper }}</span><div><b>{% firstof user.get_full_name user.username %}</b><small>{{ user.email }}</small></div></div>
   <a href="{% url 'exam_profile' %}" role="menuitem" class="am-item"><i class="bi bi-person"></i><span>{% t "প্রোফাইল" %}</span></a>
-  <a href="{% url 'exam_premium' %}" role="menuitem" class="am-item"><i class="bi bi-gem"></i><span>{% t "প্রিমিয়াম" %}</span></a>
   <a href="{% url 'exam_friends' %}" role="menuitem" class="am-item"><i class="bi bi-people"></i><span>{% t "বন্ধু" %}</span></a>
   <div class="am-sep"></div>
   {% endif %}
+  <a href="{% url 'exam_premium' %}" role="menuitem" class="am-item"><i class="bi bi-gem"></i><span>{% t "প্ল্যান" %}</span></a>
+  <div class="am-sep"></div>
   <div class="am-label"><i class="bi bi-translate"></i> {% t "ভাষা" %}</div>
   <a href="{% url 'exam_lang' 'bn' %}" role="menuitem" class="am-item {% if LANG != 'en' %}on{% endif %}"><span>বাংলা</span><i class="bi bi-check2"></i></a>
   <a href="{% url 'exam_lang' 'en' %}" role="menuitem" class="am-item {% if LANG == 'en' %}on{% endif %}"><span>English</span><i class="bi bi-check2"></i></a>
@@ -103,7 +104,7 @@
   <a href="{{ u_bank }}" class="{% if request.path == u_bank %}on{% endif %}"><i class="bi bi-archive"></i>{% t "ব্যাংক" %}</a>
   <a href="{{ u_build }}" class="{% if request.path == u_build %}on{% endif %}"><i class="bi bi-stopwatch"></i>{% t "পরীক্ষা" %}</a>
   <a href="{{ u_lb }}" class="{% if request.path == u_lb %}on{% endif %}"><i class="bi bi-trophy"></i>{% t "মেধা" %}</a>
-  <button type="button" data-acct aria-haspopup="true" aria-label="{% t "অ্যাকাউন্ট মেনু" %}" class="{% url 'exam_profile' as u_prof %}{% if request.path == u_prof %}on{% endif %}"><i class="bi bi-person"></i>{% t "আমি" %}</button>
+  <button type="button" data-acct aria-haspopup="true" aria-label="{% t "অ্যাকাউন্ট মেনু" %}" class="{% url 'exam_profile' as u_prof %}{% if request.path == u_prof %}on{% endif %}"><i class="bi bi-list"></i>{% t "মেনু" %}</button>
 </nav>
 <script>
 (function(){var h=document.documentElement;
