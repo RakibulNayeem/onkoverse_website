@@ -397,6 +397,8 @@ def build(request):
         "picked_subjects": [int(x) for x in picked if str(x).isdigit()],
         "picked_chapters": [int(x) for x in request.POST.getlist("chapters") if x.isdigit()],
         "picked": {k: request.POST.get(k, "") for k in ("count", "cq", "sq")},
+        "count_choices": (10, 20, 25, 30, 50, 100),
+        "picked_count": int(request.POST["count"]) if request.POST.get("count", "").isdigit() else 25,
         "qtype": _qtype(request),
         "mode": "quick" if request.GET.get("mode") == "quick" else "mock",
         "exams_left": plans.exams_left(request.user) if request.user.is_authenticated else None})

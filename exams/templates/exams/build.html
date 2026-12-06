@@ -50,7 +50,7 @@
     <div class="hub">
       <div>
         <h3 class="h-step">{% t "প্রশ্ন ও সময়" %}</h3>
-        <div class="counts">{% for v,l in form.fields.count.choices %}<label><input type="radio" name="count" value="{{ v }}" {% if v|stringformat:"s" == picked_count %}checked{% endif %}><span>{{ v|bn }}</span></label>{% endfor %}</div>
+        <div class="counts">{% for v in count_choices %}<label><input type="radio" name="count" value="{{ v }}" {% if v == picked_count %}checked{% endif %}><span>{{ v|bn }}</span></label>{% endfor %}</div>
         <div class="grid c2" style="margin-top:.9rem">
           <div class="form"><label class="t">{% t "সময় (মিনিট) — ফাঁকা রাখলে প্রশ্ন প্রতি ১ মিনিট" %}</label><input type="number" name="minutes" min="1" max="240" id="minutes" placeholder="{% t "স্বয়ংক্রিয়" %}"></div>
           <div class="form"><label class="t">{% t "প্রশ্নব্যাংক" %}</label>{{ form.source }}</div>
